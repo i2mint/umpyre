@@ -63,3 +63,16 @@ def test_without_radon_the_error_says_what_to_install(project, monkeypatch):
     metrics = WilyCollector(repo_path=str(project)).collect()
     assert "radon" in metrics["error"]
     assert metrics["files_analyzed"] == 0
+
+
+def test_files_in_other_encodings_are_read(project):
+    pytest.importorskip("radon")
+    (project / "pkg" / "bom.py").write_bytes(b"\xef\xbb\xbfdef f():\n    return 1\n")
+    (project / "pkg" / "latin.py").write_bytes(
+        b"# -*- coding: latin-1 -*-\ndef g():\n    return '\xe9'\n"
+    )
+    if shutil.which("git"):
+        subprocess.run(["git", "-C", str(project), "add", "pkg"], check=True)
+    metrics = WilyCollector(repo_path=str(project)).collect()
+    assert metrics["files_analyzed"] == 3, metrics.get("errors")
+    assert isinstance(metrics["cyclomatic_avg"], float)

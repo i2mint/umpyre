@@ -7,7 +7,7 @@ Code analysis and quality metrics tracking system for CI/CD pipelines.
 `umpyre` provides automated code metrics collection and tracking for Python projects, designed to integrate seamlessly with GitHub Actions CI/CD pipelines. Track code quality trends over time with minimal overhead.
 
 **Key Features:**
-- 🎯 **Pluggable collectors**: Workflow status, complexity (wily), coverage, code statistics
+- 🎯 **Pluggable collectors**: Workflow status, complexity (radon), coverage, code statistics
 - 📊 **Git-based storage**: Metrics stored in separate branch, no external dependencies
 - ⚙️ **Config-driven**: Customize via YAML configuration
 - 🚀 **Fast & lightweight**: Limited history tracking for speed

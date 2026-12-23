@@ -5,6 +5,7 @@ wily itself uses) on the project's current files, so nothing checks out old comm
 """
 
 import os
+import tokenize
 from pathlib import Path
 from statistics import mean
 from typing import Optional
@@ -72,7 +73,8 @@ class WilyCollector(MetricCollector):
         complexities, maintainabilities, loc, files, errors = [], [], 0, 0, []
         for path in _python_files(Path(self.repo_path)):
             try:
-                code = path.read_text(encoding="utf-8")
+                with tokenize.open(path) as file:  # honours a BOM or coding cookie
+                    code = file.read()
                 blocks = cc_visit(code)
                 maintainability = mi_visit(code, multi=True)
                 lines = analyze(code).loc
@@ -85,9 +87,9 @@ class WilyCollector(MetricCollector):
             files += 1
 
         metrics = {
-            "cyclomatic_avg": mean(complexities) if complexities else 0.0,
+            "cyclomatic_avg": float(mean(complexities)) if complexities else 0.0,
             "maintainability_index": (
-                mean(maintainabilities) if maintainabilities else 0.0
+                float(mean(maintainabilities)) if maintainabilities else 0.0
             ),
             "total_loc": loc,
             "files_analyzed": files,
