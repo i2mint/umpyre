@@ -24,7 +24,7 @@ Storage operations for metrics.
 | [`GitBranchStorageError`](#umpyre.storage.GitBranchStorageError)   | Raised when git branch storage operations fail.   |
 |--------------------------------------------------------------------------|---------------------------------------------------|
 
-### *class* umpyre.storage.GitBranchStorage(repo_path, remote='origin', , token=None)
+### *class* umpyre.storage.GitBranchStorage(repo_path, remote='origin', `*`, token=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

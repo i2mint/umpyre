@@ -164,7 +164,7 @@ Collect coverage metrics from report files.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### *class* umpyre.GitBranchStorage(repo_path, remote='origin', , token=None)
+### *class* umpyre.GitBranchStorage(repo_path, remote='origin', `*`, token=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
