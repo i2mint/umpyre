@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=297ad043"></script>
+    <script src="_static/documentation_options.js?v=8d02545a"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.12" />
+  <meta name="docsearch:version" content="0.1.13" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -329,7 +329,7 @@
 <p><code class="docutils literal notranslate"><span class="pre">umpyre</span></code> provides automated code metrics collection and tracking for Python projects, designed to integrate seamlessly with GitHub Actions CI/CD pipelines. Track code quality trends over time with minimal overhead.</p>
 <p><strong>Key Features:</strong></p>
 <ul class="simple">
-<li><p>🎯 <strong>Pluggable collectors</strong>: Workflow status, complexity (wily), coverage, code statistics</p></li>
+<li><p>🎯 <strong>Pluggable collectors</strong>: Workflow status, complexity (radon), coverage, code statistics</p></li>
 <li><p>📊 <strong>Git-based storage</strong>: Metrics stored in separate branch, no external dependencies</p></li>
 <li><p>⚙️ <strong>Config-driven</strong>: Customize via YAML configuration</p></li>
 <li><p>🚀 <strong>Fast &amp; lightweight</strong>: Limited history tracking for speed</p></li>
@@ -492,11 +492,11 @@ ls<span class="w"> </span>history/<span class="w"> </span><span class="p">|</spa
 </section>
 <section id="wilycollector">
 <h3>WilyCollector<a class="headerlink" href="#wilycollector" title="Link to this heading">#</a></h3>
-<p>Complexity metrics using wily (requires installation):</p>
+<p>Complexity metrics of the current files, computed with radon (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">radon</span></code>, the library wily uses):</p>
 <ul class="simple">
 <li><p>Cyclomatic complexity</p></li>
 <li><p>Maintainability index</p></li>
-<li><p>Limited to recent commits for speed</p></li>
+<li><p>Lines of code</p></li>
 </ul>
 </section>
 <section id="umpyrecollector">
@@ -521,7 +521,7 @@ ls<span class="w"> </span>history/<span class="w"> </span><span class="p">|</spa
 <span class="w">  </span>
 <span class="w">  </span><span class="nt">wily</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">    </span><span class="nt">max_revisions</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span><span class="w">  </span><span class="c1"># Limit for performance</span>
+<span class="w">    </span><span class="nt">max_revisions</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span><span class="w">  </span><span class="c1"># Not used: metrics are those of the current files</span>
 <span class="w">    </span><span class="nt">operators</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">cyclomatic</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">maintainability</span><span class="p p-Indicator">]</span>
 <span class="w">  </span>
 <span class="w">  </span><span class="nt">coverage</span><span class="p">:</span>
@@ -652,7 +652,7 @@ ls<span class="w"> </span>history/<span class="w"> </span><span class="p">|</spa
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 15:55 UTC from <a href="https://github.com/i2mint/umpyre/commit/7e6aaa0a336321aeb7bcf0f038ed1173951908ea">7e6aaa0</a> (master) · umpyre 0.1.12 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 16:04 UTC from <a href="https://github.com/i2mint/umpyre/commit/16f2b44cf7ce4aef3f6790b5712c4a302e1bd73b">16f2b44</a> (master) · umpyre 0.1.13 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

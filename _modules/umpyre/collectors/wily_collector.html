@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=297ad043"></script>
+    <script src="../../../_static/documentation_options.js?v=8d02545a"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.12" />
+  <meta name="docsearch:version" content="0.1.13" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -698,36 +698,39 @@ window.runMermaid = runMermaid;</script>
                 <article class="bd-article">
                   
   <h1>Source code for umpyre.collectors.wily_collector</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Collector for complexity metrics using wily."""</span>
+<span></span><span class="sd">"""Collector for complexity metrics (cyclomatic complexity, maintainability index).</span>
+
+<span class="sd">Named after wily, whose metrics these are; they are computed with radon (the library</span>
+<span class="sd">wily itself uses) on the project's current files, so nothing checks out old commits.</span>
+<span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tokenize</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">umpyre.collectors.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricCollector</span><span class="p">,</span> <span class="n">registry</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">umpyre.collectors.umpyre_collector</span><span class="w"> </span><span class="kn">import</span> <span class="n">_python_files</span>
 
 
 <div class="viewcode-block" id="WilyCollector">
 <a class="viewcode-back" href="../../../_autosummary/umpyre.collectors.wily_collector.html#umpyre.WilyCollector">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">WilyCollector</span><span class="p">(</span><span class="n">MetricCollector</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Collect complexity metrics using wily.</span>
+<span class="sd">    Collect complexity metrics of the project's Python files with radon.</span>
 
 <span class="sd">    Tracks:</span>
-<span class="sd">    - Cyclomatic complexity (average)</span>
-<span class="sd">    - Maintainability index</span>
+<span class="sd">    - Cyclomatic complexity (average over functions, methods and classes)</span>
+<span class="sd">    - Maintainability index (average over files)</span>
 <span class="sd">    - Total lines of code</span>
 <span class="sd">    - Files analyzed</span>
 
-<span class="sd">    Note: Limited to recent commits (max_revisions) for performance.</span>
+<span class="sd">    Needs radon (``pip install radon``); without it, the metrics carry an error.</span>
 
 <span class="sd">    Example:</span>
-<span class="sd">        &gt;&gt;&gt; # This requires wily to be installed and a git repo</span>
-<span class="sd">        &gt;&gt;&gt; # Skip in doctest as it requires git setup</span>
-<span class="sd">        &gt;&gt;&gt; True  # doctest: +SKIP</span>
+<span class="sd">        &gt;&gt;&gt; WilyCollector(repo_path='.').max_revisions</span>
+<span class="sd">        5</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -740,9 +743,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        Initialize collector.</span>
 
 <span class="sd">        Args:</span>
-<span class="sd">            repo_path: Path to git repository (defaults to current directory)</span>
-<span class="sd">            max_revisions: Number of recent commits to analyze (for speed)</span>
-<span class="sd">            operators: Wily operators to use (defaults to ['cyclomatic', 'maintainability'])</span>
+<span class="sd">            repo_path: Path to the project (defaults to current directory)</span>
+<span class="sd">            max_revisions: Kept for configuration compatibility; the metrics are</span>
+<span class="sd">                those of the current files, so it is not used.</span>
+<span class="sd">            operators: Kept for configuration compatibility (defaults to</span>
+<span class="sd">                ['cyclomatic', 'maintainability']); both metrics are always computed.</span>
 <span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">repo_path</span> <span class="o">=</span> <span class="n">repo_path</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">()</span>
@@ -753,7 +758,7 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../../_autosummary/umpyre.collectors.wily_collector.html#umpyre.WilyCollector.collect">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">collect</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Collect complexity metrics using wily.</span>
+<span class="sd">        Collect complexity metrics of the project's current Python files.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            Dictionary with:</span>
@@ -763,150 +768,41 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            - files_analyzed: Number of files analyzed</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="c1"># Check if wily is available</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_wily_available</span><span class="p">():</span>
-                <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_empty_metrics</span><span class="p">(</span><span class="n">error</span><span class="o">=</span><span class="s2">"wily not installed"</span><span class="p">)</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">radon.complexity</span><span class="w"> </span><span class="kn">import</span> <span class="n">cc_visit</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">radon.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mi_visit</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">radon.raw</span><span class="w"> </span><span class="kn">import</span> <span class="n">analyze</span>
+        <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_empty_metrics</span><span class="p">(</span><span class="n">error</span><span class="o">=</span><span class="s2">"radon not installed (pip install radon)"</span><span class="p">)</span>
 
-            <span class="c1"># Check if repo is initialized</span>
-            <span class="n">wily_cache</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_path</span><span class="p">)</span> <span class="o">/</span> <span class="s2">".wily"</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">wily_cache</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-                <span class="c1"># Build wily cache (limited revisions for speed)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_build_wily_cache</span><span class="p">()</span>
+        <span class="n">complexities</span><span class="p">,</span> <span class="n">maintainabilities</span><span class="p">,</span> <span class="n">loc</span><span class="p">,</span> <span class="n">files</span><span class="p">,</span> <span class="n">errors</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">_python_files</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_path</span><span class="p">)):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">with</span> <span class="n">tokenize</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>  <span class="c1"># honours a BOM or coding cookie</span>
+                    <span class="n">code</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+                <span class="n">blocks</span> <span class="o">=</span> <span class="n">cc_visit</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+                <span class="n">maintainability</span> <span class="o">=</span> <span class="n">mi_visit</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">multi</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <span class="n">lines</span> <span class="o">=</span> <span class="n">analyze</span><span class="p">(</span><span class="n">code</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># a file radon cannot parse</span>
+                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="n">complexities</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">complexity</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">)</span>
+            <span class="n">maintainabilities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">maintainability</span><span class="p">)</span>
+            <span class="n">loc</span> <span class="o">+=</span> <span class="n">lines</span>
+            <span class="n">files</span> <span class="o">+=</span> <span class="mi">1</span>
 
-            <span class="c1"># Get latest metrics</span>
-            <span class="n">metrics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_latest_metrics</span><span class="p">()</span>
-
-            <span class="k">return</span> <span class="n">metrics</span>
-
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_empty_metrics</span><span class="p">(</span><span class="n">error</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span></div>
-
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_is_wily_available</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Check if wily is installed."""</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-                <span class="p">[</span><span class="s2">"wily"</span><span class="p">,</span> <span class="s2">"--version"</span><span class="p">],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">5</span>
-            <span class="p">)</span>
-            <span class="k">return</span> <span class="kc">True</span>
-        <span class="k">except</span> <span class="p">(</span><span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span><span class="p">,</span> <span class="ne">FileNotFoundError</span><span class="p">):</span>
-            <span class="k">return</span> <span class="kc">False</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_build_wily_cache</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Build wily cache with limited revisions."""</span>
-        <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="s2">"wily"</span><span class="p">,</span>
-            <span class="s2">"build"</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">repo_path</span><span class="p">,</span>
-            <span class="s2">"--max-revisions"</span><span class="p">,</span>
-            <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">max_revisions</span><span class="p">),</span>
-        <span class="p">]</span>
-
-        <span class="c1"># Add operators</span>
-        <span class="k">for</span> <span class="n">operator</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">operators</span><span class="p">:</span>
-            <span class="n">cmd</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"--operators"</span><span class="p">,</span> <span class="n">operator</span><span class="p">])</span>
-
-        <span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-            <span class="n">cmd</span><span class="p">,</span>
-            <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">cwd</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_path</span><span class="p">,</span>
-            <span class="n">timeout</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"wily build failed: </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">stderr</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_get_latest_metrics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Extract metrics from wily report."""</span>
-        <span class="c1"># Get report in JSON format</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-            <span class="p">[</span><span class="s2">"wily"</span><span class="p">,</span> <span class="s2">"report"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo_path</span><span class="p">,</span> <span class="s2">"--format"</span><span class="p">,</span> <span class="s2">"json"</span><span class="p">],</span>
-            <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">cwd</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_path</span><span class="p">,</span>
-            <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"wily report failed: </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">stderr</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-        <span class="c1"># Parse JSON output</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">report</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span>
-        <span class="k">except</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span><span class="p">:</span>
-            <span class="c1"># Fallback: parse text output</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_parse_text_report</span><span class="p">()</span>
-
-        <span class="c1"># Extract metrics from JSON</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_extract_metrics_from_json</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_parse_text_report</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Parse text output as fallback (wily doesn't always output valid JSON)."""</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-            <span class="p">[</span><span class="s2">"wily"</span><span class="p">,</span> <span class="s2">"report"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo_path</span><span class="p">],</span>
-            <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">cwd</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_path</span><span class="p">,</span>
-            <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="c1"># Simple parsing of key metrics from text</span>
-        <span class="n">output</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">stdout</span>
-
-        <span class="c1"># This is a simplified parser - actual implementation would be more robust</span>
         <span class="n">metrics</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"cyclomatic_avg"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
-            <span class="s2">"maintainability_index"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
-            <span class="s2">"total_loc"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-            <span class="s2">"files_analyzed"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+            <span class="s2">"cyclomatic_avg"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">mean</span><span class="p">(</span><span class="n">complexities</span><span class="p">))</span> <span class="k">if</span> <span class="n">complexities</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">,</span>
+            <span class="s2">"maintainability_index"</span><span class="p">:</span> <span class="p">(</span>
+                <span class="nb">float</span><span class="p">(</span><span class="n">mean</span><span class="p">(</span><span class="n">maintainabilities</span><span class="p">))</span> <span class="k">if</span> <span class="n">maintainabilities</span> <span class="k">else</span> <span class="mf">0.0</span>
+            <span class="p">),</span>
+            <span class="s2">"total_loc"</span><span class="p">:</span> <span class="n">loc</span><span class="p">,</span>
+            <span class="s2">"files_analyzed"</span><span class="p">:</span> <span class="n">files</span><span class="p">,</span>
         <span class="p">}</span>
+        <span class="k">if</span> <span class="n">errors</span><span class="p">:</span>  <span class="c1"># as UmpyreCollector reports them</span>
+            <span class="n">metrics</span><span class="p">[</span><span class="s2">"errors"</span><span class="p">]</span> <span class="o">=</span> <span class="n">errors</span><span class="p">[:</span><span class="mi">10</span><span class="p">]</span>
+            <span class="n">metrics</span><span class="p">[</span><span class="s2">"total_errors"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">metrics</span></div>
 
-        <span class="c1"># Count files</span>
-        <span class="n">metrics</span><span class="p">[</span><span class="s2">"files_analyzed"</span><span class="p">]</span> <span class="o">=</span> <span class="n">output</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">".py"</span><span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">metrics</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_extract_metrics_from_json</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">report</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Extract metrics from JSON report."""</span>
-        <span class="c1"># Wily JSON structure varies, this is a best-effort extraction</span>
-        <span class="n">metrics</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"cyclomatic_avg"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
-            <span class="s2">"maintainability_index"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
-            <span class="s2">"total_loc"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-            <span class="s2">"files_analyzed"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-        <span class="p">}</span>
-
-        <span class="c1"># Navigate report structure (this varies by wily version)</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-            <span class="n">metrics</span><span class="p">[</span><span class="s2">"files_analyzed"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
-
-            <span class="c1"># Calculate averages</span>
-            <span class="n">cyclomatic_values</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="n">maintainability_values</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="n">loc_values</span> <span class="o">=</span> <span class="p">[]</span>
-
-            <span class="k">for</span> <span class="n">file_data</span> <span class="ow">in</span> <span class="n">report</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">file_data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-                    <span class="k">if</span> <span class="s2">"cyclomatic"</span> <span class="ow">in</span> <span class="n">file_data</span><span class="p">:</span>
-                        <span class="n">cyclomatic_values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">file_data</span><span class="p">[</span><span class="s2">"cyclomatic"</span><span class="p">])</span>
-                    <span class="k">if</span> <span class="s2">"maintainability"</span> <span class="ow">in</span> <span class="n">file_data</span><span class="p">:</span>
-                        <span class="n">maintainability_values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">file_data</span><span class="p">[</span><span class="s2">"maintainability"</span><span class="p">])</span>
-                    <span class="k">if</span> <span class="s2">"loc"</span> <span class="ow">in</span> <span class="n">file_data</span><span class="p">:</span>
-                        <span class="n">loc_values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">file_data</span><span class="p">[</span><span class="s2">"loc"</span><span class="p">])</span>
-
-            <span class="k">if</span> <span class="n">cyclomatic_values</span><span class="p">:</span>
-                <span class="n">metrics</span><span class="p">[</span><span class="s2">"cyclomatic_avg"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">cyclomatic_values</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span>
-                    <span class="n">cyclomatic_values</span>
-                <span class="p">)</span>
-            <span class="k">if</span> <span class="n">maintainability_values</span><span class="p">:</span>
-                <span class="n">metrics</span><span class="p">[</span><span class="s2">"maintainability_index"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">maintainability_values</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span>
-                    <span class="n">maintainability_values</span>
-                <span class="p">)</span>
-            <span class="k">if</span> <span class="n">loc_values</span><span class="p">:</span>
-                <span class="n">metrics</span><span class="p">[</span><span class="s2">"total_loc"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">loc_values</span><span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">metrics</span>
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_empty_metrics</span><span class="p">(</span><span class="n">error</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>

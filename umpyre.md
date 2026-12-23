@@ -1,4 +1,4 @@
-> built 2026-12-23 15:55 UTC from 7e6aaa0 (master) · umpyre 0.1.12. Details: build_info.json
+> built 2026-12-23 16:04 UTC from 16f2b44 (master) · umpyre 0.1.13. Details: build_info.json
 
 # index.html.md
 
@@ -12,7 +12,7 @@ Code analysis and quality metrics tracking system for CI/CD pipelines.
 
 **Key Features:**
 
-- 🎯 **Pluggable collectors**: Workflow status, complexity (wily), coverage, code statistics
+- 🎯 **Pluggable collectors**: Workflow status, complexity (radon), coverage, code statistics
 - 📊 **Git-based storage**: Metrics stored in separate branch, no external dependencies
 - ⚙️ **Config-driven**: Customize via YAML configuration
 - 🚀 **Fast & lightweight**: Limited history tracking for speed
@@ -175,11 +175,11 @@ Extracts test coverage from pytest-cov or coverage.py:
 
 ### WilyCollector
 
-Complexity metrics using wily (requires installation):
+Complexity metrics of the current files, computed with radon (`pip install radon`, the library wily uses):
 
 - Cyclomatic complexity
 - Maintainability index
-- Limited to recent commits for speed
+- Lines of code
 
 ### UmpyreCollector
 
@@ -203,7 +203,7 @@ collectors:
   
   wily:
     enabled: true
-    max_revisions: 5  # Limit for performance
+    max_revisions: 5  # Not used: metrics are those of the current files
     operators: [cyclomatic, maintainability]
   
   coverage:
@@ -357,16 +357,16 @@ Umpyre - Code analysis and quality metrics tracking.
 
 ### Classes
 
-| [`Config`](_autosummary/umpyre.html.md#umpyre.Config)([config_path, config_dict])             | Configuration manager for umpyre metrics collection.           |
-|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------|
-| [`MetricSchema`](_autosummary/umpyre.html.md#umpyre.MetricSchema)([version])                        | Versioned schema for metrics storage with migration support.   |
-| [`MetricCollector`](_autosummary/umpyre.html.md#umpyre.MetricCollector)()                              | Abstract base for metric collectors using Mapping interface.   |
-| [`CollectorRegistry`](_autosummary/umpyre.html.md#umpyre.CollectorRegistry)()                            | Registry for managing available collectors.                    |
-| [`UmpyreCollector`](_autosummary/umpyre.html.md#umpyre.UmpyreCollector)([root_path, exclude_dirs])     | Collect code statistics using AST parsing (no code execution). |
-| [`WorkflowStatusCollector`](_autosummary/umpyre.html.md#umpyre.WorkflowStatusCollector)(repo[, token, ...])    | Collect GitHub workflow status using GitHub API.               |
-| [`WilyCollector`](_autosummary/umpyre.html.md#umpyre.WilyCollector)([repo_path, max_revisions, ...]) | Collect complexity metrics using wily.                         |
-| [`CoverageCollector`](_autosummary/umpyre.html.md#umpyre.CoverageCollector)([repo_path, source, ...])    | Collect test coverage metrics from coverage reports.           |
-| [`GitBranchStorage`](_autosummary/umpyre.html.md#umpyre.GitBranchStorage)(repo_path[, remote, token])   | Store metrics in a separate git branch.                        |
+| [`Config`](_autosummary/umpyre.html.md#umpyre.Config)([config_path, config_dict])             | Configuration manager for umpyre metrics collection.                 |
+|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
+| [`MetricSchema`](_autosummary/umpyre.html.md#umpyre.MetricSchema)([version])                        | Versioned schema for metrics storage with migration support.         |
+| [`MetricCollector`](_autosummary/umpyre.html.md#umpyre.MetricCollector)()                              | Abstract base for metric collectors using Mapping interface.         |
+| [`CollectorRegistry`](_autosummary/umpyre.html.md#umpyre.CollectorRegistry)()                            | Registry for managing available collectors.                          |
+| [`UmpyreCollector`](_autosummary/umpyre.html.md#umpyre.UmpyreCollector)([root_path, exclude_dirs])     | Collect code statistics using AST parsing (no code execution).       |
+| [`WorkflowStatusCollector`](_autosummary/umpyre.html.md#umpyre.WorkflowStatusCollector)(repo[, token, ...])    | Collect GitHub workflow status using GitHub API.                     |
+| [`WilyCollector`](_autosummary/umpyre.html.md#umpyre.WilyCollector)([repo_path, max_revisions, ...]) | Collect complexity metrics of the project's Python files with radon. |
+| [`CoverageCollector`](_autosummary/umpyre.html.md#umpyre.CoverageCollector)([repo_path, source, ...])    | Collect test coverage metrics from coverage reports.                 |
+| [`GitBranchStorage`](_autosummary/umpyre.html.md#umpyre.GitBranchStorage)(repo_path[, remote, token])   | Store metrics in a separate git branch.                              |
 
 ### *class* umpyre.CollectorRegistry
 
@@ -688,29 +688,27 @@ Collect code statistics from root directory using AST parsing.
 
 Bases: [`MetricCollector`](_autosummary/umpyre.collectors.base.html.md#umpyre.collectors.base.MetricCollector)
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s Python files with radon.
 
 Tracks:
 
-- Cyclomatic complexity (average)
-- Maintainability index
+- Cyclomatic complexity (average over functions, methods and classes)
+- Maintainability index (average over files)
 - Total lines of code
 - Files analyzed
 
-#### NOTE
-Limited to recent commits (max_revisions) for performance.
+Needs radon (`pip install radon`); without it, the metrics carry an error.
 
 ### Example
 
 ```pycon
->>> # This requires wily to be installed and a git repo
->>> # Skip in doctest as it requires git setup
->>> True
+>>> WilyCollector(repo_path='.').max_revisions
+5
 ```
 
 #### collect()
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s current Python files.
 
 * **Returns:**
   - cyclomatic_avg: Average cyclomatic complexity
@@ -945,13 +943,13 @@ Collectors package - metric collection implementations.
 
 ### Classes
 
-| [`MetricCollector`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.MetricCollector)()                              | Abstract base for metric collectors using Mapping interface.   |
-|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------|
-| [`CollectorRegistry`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.CollectorRegistry)()                            | Registry for managing available collectors.                    |
-| [`UmpyreCollector`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.UmpyreCollector)([root_path, exclude_dirs])     | Collect code statistics using AST parsing (no code execution). |
-| [`WorkflowStatusCollector`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.WorkflowStatusCollector)(repo[, token, ...])    | Collect GitHub workflow status using GitHub API.               |
-| [`WilyCollector`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.WilyCollector)([repo_path, max_revisions, ...]) | Collect complexity metrics using wily.                         |
-| [`CoverageCollector`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.CoverageCollector)([repo_path, source, ...])    | Collect test coverage metrics from coverage reports.           |
+| [`MetricCollector`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.MetricCollector)()                              | Abstract base for metric collectors using Mapping interface.         |
+|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
+| [`CollectorRegistry`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.CollectorRegistry)()                            | Registry for managing available collectors.                          |
+| [`UmpyreCollector`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.UmpyreCollector)([root_path, exclude_dirs])     | Collect code statistics using AST parsing (no code execution).       |
+| [`WorkflowStatusCollector`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.WorkflowStatusCollector)(repo[, token, ...])    | Collect GitHub workflow status using GitHub API.                     |
+| [`WilyCollector`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.WilyCollector)([repo_path, max_revisions, ...]) | Collect complexity metrics of the project's Python files with radon. |
+| [`CoverageCollector`](_autosummary/umpyre.collectors.html.md#umpyre.collectors.CoverageCollector)([repo_path, source, ...])    | Collect test coverage metrics from coverage reports.                 |
 
 ### *class* umpyre.collectors.CollectorRegistry
 
@@ -1121,29 +1119,27 @@ Collect code statistics from root directory using AST parsing.
 
 Bases: [`MetricCollector`](_autosummary/umpyre.collectors.base.html.md#umpyre.collectors.base.MetricCollector)
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s Python files with radon.
 
 Tracks:
 
-- Cyclomatic complexity (average)
-- Maintainability index
+- Cyclomatic complexity (average over functions, methods and classes)
+- Maintainability index (average over files)
 - Total lines of code
 - Files analyzed
 
-#### NOTE
-Limited to recent commits (max_revisions) for performance.
+Needs radon (`pip install radon`); without it, the metrics carry an error.
 
 ### Example
 
 ```pycon
->>> # This requires wily to be installed and a git repo
->>> # Skip in doctest as it requires git setup
->>> True
+>>> WilyCollector(repo_path='.').max_revisions
+5
 ```
 
 #### collect()
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s current Python files.
 
 * **Returns:**
   - cyclomatic_avg: Average cyclomatic complexity
@@ -1198,12 +1194,12 @@ Collect workflow status from GitHub API.
 
 ### Modules
 
-| [`base`](_autosummary/umpyre.collectors.base.html.md#module-umpyre.collectors.base)                             | Base collector class with Mapping interface.                       |
-|-----------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
-| [`coverage_collector`](_autosummary/umpyre.collectors.coverage_collector.html.md#module-umpyre.collectors.coverage_collector) | Collector for test coverage metrics.                               |
-| [`umpyre_collector`](_autosummary/umpyre.collectors.umpyre_collector.html.md#module-umpyre.collectors.umpyre_collector)     | Collector using AST-based code analysis (safe, no code execution). |
-| [`wily_collector`](_autosummary/umpyre.collectors.wily_collector.html.md#module-umpyre.collectors.wily_collector)         | Collector for complexity metrics using wily.                       |
-| [`workflow_status`](_autosummary/umpyre.collectors.workflow_status.html.md#module-umpyre.collectors.workflow_status)       | Collector for GitHub workflow status using GitHub API.             |
+| [`base`](_autosummary/umpyre.collectors.base.html.md#module-umpyre.collectors.base)                             | Base collector class with Mapping interface.                                     |
+|-----------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| [`coverage_collector`](_autosummary/umpyre.collectors.coverage_collector.html.md#module-umpyre.collectors.coverage_collector) | Collector for test coverage metrics.                                             |
+| [`umpyre_collector`](_autosummary/umpyre.collectors.umpyre_collector.html.md#module-umpyre.collectors.umpyre_collector)     | Collector using AST-based code analysis (safe, no code execution).               |
+| [`wily_collector`](_autosummary/umpyre.collectors.wily_collector.html.md#module-umpyre.collectors.wily_collector)         | Collector for complexity metrics (cyclomatic complexity, maintainability index). |
+| [`workflow_status`](_autosummary/umpyre.collectors.workflow_status.html.md#module-umpyre.collectors.workflow_status)       | Collector for GitHub workflow status using GitHub API.                           |
 
 
 # _autosummary/umpyre.collectors.base.html.md
@@ -1411,40 +1407,41 @@ Collect code statistics from root directory using AST parsing.
 
 # umpyre.collectors.wily_collector
 
-Collector for complexity metrics using wily.
+Collector for complexity metrics (cyclomatic complexity, maintainability index).
+
+Named after wily, whose metrics these are; they are computed with radon (the library
+wily itself uses) on the project’s current files, so nothing checks out old commits.
 
 ### Classes
 
-| [`WilyCollector`](_autosummary/umpyre.collectors.wily_collector.html.md#umpyre.collectors.wily_collector.WilyCollector)([repo_path, max_revisions, ...])   | Collect complexity metrics using wily.   |
-|---------------------------------------------------------------------------------------------------|------------------------------------------|
+| [`WilyCollector`](_autosummary/umpyre.collectors.wily_collector.html.md#umpyre.collectors.wily_collector.WilyCollector)([repo_path, max_revisions, ...])   | Collect complexity metrics of the project's Python files with radon.   |
+|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
 
 ### *class* umpyre.collectors.wily_collector.WilyCollector(repo_path=None, max_revisions=5, operators=None)
 
 Bases: [`MetricCollector`](_autosummary/umpyre.collectors.base.html.md#umpyre.collectors.base.MetricCollector)
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s Python files with radon.
 
 Tracks:
 
-- Cyclomatic complexity (average)
-- Maintainability index
+- Cyclomatic complexity (average over functions, methods and classes)
+- Maintainability index (average over files)
 - Total lines of code
 - Files analyzed
 
-#### NOTE
-Limited to recent commits (max_revisions) for performance.
+Needs radon (`pip install radon`); without it, the metrics carry an error.
 
 ### Example
 
 ```pycon
->>> # This requires wily to be installed and a git repo
->>> # Skip in doctest as it requires git setup
->>> True
+>>> WilyCollector(repo_path='.').max_revisions
+5
 ```
 
 #### collect()
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s current Python files.
 
 * **Returns:**
   - cyclomatic_avg: Average cyclomatic complexity
@@ -2303,16 +2300,18 @@ Parse metric filename into components.
 
 # About this build
 
-This documentation was built on **2026-12-23 15:55 UTC** from commit 7e6aaa0 on branch master, for **umpyre 0.1.12** (from pyproject.toml).
+This documentation was built on **2026-12-23 16:04 UTC** from commit 16f2b44 on branch master, for **umpyre 0.1.13** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.13) is behind the latest release on PyPI (0.1.14): `pip install umpyre` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 7e6aaa0a336321aeb7bcf0f038ed1173951908ea |
+| Commit              | 16f2b44cf7ce4aef3f6790b5712c4a302e1bd73b |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -2323,9 +2322,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/umpyre                                                                 |
-| Run          | 51374476019                                                                   |
+| Run          | 51376204902                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 7e6aaa0a336321aeb7bcf0f038ed1173951908ea (in the history of the built commit) |
+| Event commit | 16f2b44cf7ce4aef3f6790b5712c4a302e1bd73b (in the history of the built commit) |
 
 ## Tools
 
@@ -2350,13 +2349,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.12, the same as the documented version.
+Latest release: 0.1.14, newer than the documented version (0.1.13).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/umpyre && cd umpyre
-git checkout 7e6aaa0a336321aeb7bcf0f038ed1173951908ea
+git checkout 16f2b44cf7ce4aef3f6790b5712c4a302e1bd73b
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

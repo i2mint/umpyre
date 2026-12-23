@@ -10,7 +10,7 @@
 - [umpyre.collectors.base](umpyre.collectors.base.html.md): Base collector class with Mapping interface.
 - [umpyre.collectors.coverage_collector](umpyre.collectors.coverage_collector.html.md): Collector for test coverage metrics.
 - [umpyre.collectors.umpyre_collector](umpyre.collectors.umpyre_collector.html.md): Collector using AST-based code analysis (safe, no code execution).
-- [umpyre.collectors.wily_collector](umpyre.collectors.wily_collector.html.md): Collector for complexity metrics using wily.
+- [umpyre.collectors.wily_collector](umpyre.collectors.wily_collector.html.md): Collector for complexity metrics (cyclomatic complexity, maintainability index).
 - [umpyre.collectors.workflow_status](umpyre.collectors.workflow_status.html.md): Collector for GitHub workflow status using GitHub API.
 - [umpyre.config](umpyre.config.html.md): Configuration loading and validation for umpyre.
 - [umpyre.python_code_stats](umpyre.python_code_stats.html.md): Get stats about packages. Your own, or other’s.

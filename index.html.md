@@ -8,7 +8,7 @@ Code analysis and quality metrics tracking system for CI/CD pipelines.
 
 **Key Features:**
 
-- 🎯 **Pluggable collectors**: Workflow status, complexity (wily), coverage, code statistics
+- 🎯 **Pluggable collectors**: Workflow status, complexity (radon), coverage, code statistics
 - 📊 **Git-based storage**: Metrics stored in separate branch, no external dependencies
 - ⚙️ **Config-driven**: Customize via YAML configuration
 - 🚀 **Fast & lightweight**: Limited history tracking for speed
@@ -171,11 +171,11 @@ Extracts test coverage from pytest-cov or coverage.py:
 
 ### WilyCollector
 
-Complexity metrics using wily (requires installation):
+Complexity metrics of the current files, computed with radon (`pip install radon`, the library wily uses):
 
 - Cyclomatic complexity
 - Maintainability index
-- Limited to recent commits for speed
+- Lines of code
 
 ### UmpyreCollector
 
@@ -199,7 +199,7 @@ collectors:
   
   wily:
     enabled: true
-    max_revisions: 5  # Limit for performance
+    max_revisions: 5  # Not used: metrics are those of the current files
     operators: [cyclomatic, maintainability]
   
   coverage:

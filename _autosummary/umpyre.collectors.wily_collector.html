@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=297ad043"></script>
+    <script src="../_static/documentation_options.js?v=8d02545a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.12" />
+  <meta name="docsearch:version" content="0.1.13" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -394,12 +394,14 @@
                   
   <section id="module-umpyre.collectors.wily_collector">
 <span id="umpyre-collectors-wily-collector"></span><h1>umpyre.collectors.wily_collector<a class="headerlink" href="#module-umpyre.collectors.wily_collector" title="Link to this heading">#</a></h1>
-<p>Collector for complexity metrics using wily.</p>
+<p>Collector for complexity metrics (cyclomatic complexity, maintainability index).</p>
+<p>Named after wily, whose metrics these are; they are computed with radon (the library
+wily itself uses) on the project’s current files, so nothing checks out old commits.</p>
 <p class="rubric">Classes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#umpyre.collectors.wily_collector.WilyCollector" title="umpyre.collectors.wily_collector.WilyCollector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WilyCollector</span></code></a>([repo_path, max_revisions, ...])</p></td>
-<td><p>Collect complexity metrics using wily.</p></td>
+<td><p>Collect complexity metrics of the project's Python files with radon.</p></td>
 </tr>
 </tbody>
 </table>
@@ -408,22 +410,18 @@
 <dt class="sig sig-object py" id="umpyre.collectors.wily_collector.WilyCollector">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">umpyre.collectors.wily_collector.</span></span><span class="sig-name descname"><span class="pre">WilyCollector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_revisions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">operators</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/umpyre/collectors/wily_collector.html#WilyCollector"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#umpyre.collectors.wily_collector.WilyCollector" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="umpyre.collectors.base.html#umpyre.collectors.base.MetricCollector" title="umpyre.collectors.base.MetricCollector"><code class="xref py py-class docutils literal notranslate"><span class="pre">MetricCollector</span></code></a></p>
-<p>Collect complexity metrics using wily.</p>
+<p>Collect complexity metrics of the project’s Python files with radon.</p>
 <p>Tracks:</p>
 <ul class="simple">
-<li><p>Cyclomatic complexity (average)</p></li>
-<li><p>Maintainability index</p></li>
+<li><p>Cyclomatic complexity (average over functions, methods and classes)</p></li>
+<li><p>Maintainability index (average over files)</p></li>
 <li><p>Total lines of code</p></li>
 <li><p>Files analyzed</p></li>
 </ul>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Limited to recent commits (max_revisions) for performance.</p>
-</div>
+<p>Needs radon (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">radon</span></code>); without it, the metrics carry an error.</p>
 <p class="rubric">Example</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># This requires wily to be installed and a git repo</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Skip in doctest as it requires git setup</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="kc">True</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">WilyCollector</span><span class="p">(</span><span class="n">repo_path</span><span class="o">=</span><span class="s1">'.'</span><span class="p">)</span><span class="o">.</span><span class="n">max_revisions</span>
+<span class="go">5</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
@@ -431,7 +429,7 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="umpyre.collectors.wily_collector.WilyCollector.collect">
 <span class="sig-name descname"><span class="pre">collect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/umpyre/collectors/wily_collector.html#WilyCollector.collect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#umpyre.collectors.wily_collector.WilyCollector.collect" title="Link to this definition">#</a></dt>
-<dd><p>Collect complexity metrics using wily.</p>
+<dd><p>Collect complexity metrics of the project’s current Python files.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><ul class="simple">

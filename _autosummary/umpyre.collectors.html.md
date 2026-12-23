@@ -4,13 +4,13 @@ Collectors package - metric collection implementations.
 
 ### Classes
 
-| [`MetricCollector`](#umpyre.collectors.MetricCollector)()                              | Abstract base for metric collectors using Mapping interface.   |
-|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------|
-| [`CollectorRegistry`](#umpyre.collectors.CollectorRegistry)()                            | Registry for managing available collectors.                    |
-| [`UmpyreCollector`](#umpyre.collectors.UmpyreCollector)([root_path, exclude_dirs])     | Collect code statistics using AST parsing (no code execution). |
-| [`WorkflowStatusCollector`](#umpyre.collectors.WorkflowStatusCollector)(repo[, token, ...])    | Collect GitHub workflow status using GitHub API.               |
-| [`WilyCollector`](#umpyre.collectors.WilyCollector)([repo_path, max_revisions, ...]) | Collect complexity metrics using wily.                         |
-| [`CoverageCollector`](#umpyre.collectors.CoverageCollector)([repo_path, source, ...])    | Collect test coverage metrics from coverage reports.           |
+| [`MetricCollector`](#umpyre.collectors.MetricCollector)()                              | Abstract base for metric collectors using Mapping interface.         |
+|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
+| [`CollectorRegistry`](#umpyre.collectors.CollectorRegistry)()                            | Registry for managing available collectors.                          |
+| [`UmpyreCollector`](#umpyre.collectors.UmpyreCollector)([root_path, exclude_dirs])     | Collect code statistics using AST parsing (no code execution).       |
+| [`WorkflowStatusCollector`](#umpyre.collectors.WorkflowStatusCollector)(repo[, token, ...])    | Collect GitHub workflow status using GitHub API.                     |
+| [`WilyCollector`](#umpyre.collectors.WilyCollector)([repo_path, max_revisions, ...]) | Collect complexity metrics of the project's Python files with radon. |
+| [`CoverageCollector`](#umpyre.collectors.CoverageCollector)([repo_path, source, ...])    | Collect test coverage metrics from coverage reports.                 |
 
 ### *class* umpyre.collectors.CollectorRegistry
 
@@ -180,29 +180,27 @@ Collect code statistics from root directory using AST parsing.
 
 Bases: [`MetricCollector`](umpyre.collectors.base.html.md#umpyre.collectors.base.MetricCollector)
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s Python files with radon.
 
 Tracks:
 
-- Cyclomatic complexity (average)
-- Maintainability index
+- Cyclomatic complexity (average over functions, methods and classes)
+- Maintainability index (average over files)
 - Total lines of code
 - Files analyzed
 
-#### NOTE
-Limited to recent commits (max_revisions) for performance.
+Needs radon (`pip install radon`); without it, the metrics carry an error.
 
 ### Example
 
 ```pycon
->>> # This requires wily to be installed and a git repo
->>> # Skip in doctest as it requires git setup
->>> True
+>>> WilyCollector(repo_path='.').max_revisions
+5
 ```
 
 #### collect()
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s current Python files.
 
 * **Returns:**
   - cyclomatic_avg: Average cyclomatic complexity
@@ -257,9 +255,9 @@ Collect workflow status from GitHub API.
 
 ### Modules
 
-| [`base`](umpyre.collectors.base.html.md#module-umpyre.collectors.base)                             | Base collector class with Mapping interface.                       |
-|-----------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
-| [`coverage_collector`](umpyre.collectors.coverage_collector.html.md#module-umpyre.collectors.coverage_collector) | Collector for test coverage metrics.                               |
-| [`umpyre_collector`](umpyre.collectors.umpyre_collector.html.md#module-umpyre.collectors.umpyre_collector)     | Collector using AST-based code analysis (safe, no code execution). |
-| [`wily_collector`](umpyre.collectors.wily_collector.html.md#module-umpyre.collectors.wily_collector)         | Collector for complexity metrics using wily.                       |
-| [`workflow_status`](umpyre.collectors.workflow_status.html.md#module-umpyre.collectors.workflow_status)       | Collector for GitHub workflow status using GitHub API.             |
+| [`base`](umpyre.collectors.base.html.md#module-umpyre.collectors.base)                             | Base collector class with Mapping interface.                                     |
+|-----------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| [`coverage_collector`](umpyre.collectors.coverage_collector.html.md#module-umpyre.collectors.coverage_collector) | Collector for test coverage metrics.                                             |
+| [`umpyre_collector`](umpyre.collectors.umpyre_collector.html.md#module-umpyre.collectors.umpyre_collector)     | Collector using AST-based code analysis (safe, no code execution).               |
+| [`wily_collector`](umpyre.collectors.wily_collector.html.md#module-umpyre.collectors.wily_collector)         | Collector for complexity metrics (cyclomatic complexity, maintainability index). |
+| [`workflow_status`](umpyre.collectors.workflow_status.html.md#module-umpyre.collectors.workflow_status)       | Collector for GitHub workflow status using GitHub API.                           |

@@ -1,39 +1,40 @@
 # umpyre.collectors.wily_collector
 
-Collector for complexity metrics using wily.
+Collector for complexity metrics (cyclomatic complexity, maintainability index).
+
+Named after wily, whose metrics these are; they are computed with radon (the library
+wily itself uses) on the project’s current files, so nothing checks out old commits.
 
 ### Classes
 
-| [`WilyCollector`](#umpyre.collectors.wily_collector.WilyCollector)([repo_path, max_revisions, ...])   | Collect complexity metrics using wily.   |
-|---------------------------------------------------------------------------------------------------|------------------------------------------|
+| [`WilyCollector`](#umpyre.collectors.wily_collector.WilyCollector)([repo_path, max_revisions, ...])   | Collect complexity metrics of the project's Python files with radon.   |
+|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
 
 ### *class* umpyre.collectors.wily_collector.WilyCollector(repo_path=None, max_revisions=5, operators=None)
 
 Bases: [`MetricCollector`](umpyre.collectors.base.html.md#umpyre.collectors.base.MetricCollector)
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s Python files with radon.
 
 Tracks:
 
-- Cyclomatic complexity (average)
-- Maintainability index
+- Cyclomatic complexity (average over functions, methods and classes)
+- Maintainability index (average over files)
 - Total lines of code
 - Files analyzed
 
-#### NOTE
-Limited to recent commits (max_revisions) for performance.
+Needs radon (`pip install radon`); without it, the metrics carry an error.
 
 ### Example
 
 ```pycon
->>> # This requires wily to be installed and a git repo
->>> # Skip in doctest as it requires git setup
->>> True
+>>> WilyCollector(repo_path='.').max_revisions
+5
 ```
 
 #### collect()
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s current Python files.
 
 * **Returns:**
   - cyclomatic_avg: Average cyclomatic complexity

@@ -15,16 +15,16 @@ Umpyre - Code analysis and quality metrics tracking.
 
 ### Classes
 
-| [`Config`](#umpyre.Config)([config_path, config_dict])             | Configuration manager for umpyre metrics collection.           |
-|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------|
-| [`MetricSchema`](#umpyre.MetricSchema)([version])                        | Versioned schema for metrics storage with migration support.   |
-| [`MetricCollector`](#umpyre.MetricCollector)()                              | Abstract base for metric collectors using Mapping interface.   |
-| [`CollectorRegistry`](#umpyre.CollectorRegistry)()                            | Registry for managing available collectors.                    |
-| [`UmpyreCollector`](#umpyre.UmpyreCollector)([root_path, exclude_dirs])     | Collect code statistics using AST parsing (no code execution). |
-| [`WorkflowStatusCollector`](#umpyre.WorkflowStatusCollector)(repo[, token, ...])    | Collect GitHub workflow status using GitHub API.               |
-| [`WilyCollector`](#umpyre.WilyCollector)([repo_path, max_revisions, ...]) | Collect complexity metrics using wily.                         |
-| [`CoverageCollector`](#umpyre.CoverageCollector)([repo_path, source, ...])    | Collect test coverage metrics from coverage reports.           |
-| [`GitBranchStorage`](#umpyre.GitBranchStorage)(repo_path[, remote, token])   | Store metrics in a separate git branch.                        |
+| [`Config`](#umpyre.Config)([config_path, config_dict])             | Configuration manager for umpyre metrics collection.                 |
+|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
+| [`MetricSchema`](#umpyre.MetricSchema)([version])                        | Versioned schema for metrics storage with migration support.         |
+| [`MetricCollector`](#umpyre.MetricCollector)()                              | Abstract base for metric collectors using Mapping interface.         |
+| [`CollectorRegistry`](#umpyre.CollectorRegistry)()                            | Registry for managing available collectors.                          |
+| [`UmpyreCollector`](#umpyre.UmpyreCollector)([root_path, exclude_dirs])     | Collect code statistics using AST parsing (no code execution).       |
+| [`WorkflowStatusCollector`](#umpyre.WorkflowStatusCollector)(repo[, token, ...])    | Collect GitHub workflow status using GitHub API.                     |
+| [`WilyCollector`](#umpyre.WilyCollector)([repo_path, max_revisions, ...]) | Collect complexity metrics of the project's Python files with radon. |
+| [`CoverageCollector`](#umpyre.CoverageCollector)([repo_path, source, ...])    | Collect test coverage metrics from coverage reports.                 |
+| [`GitBranchStorage`](#umpyre.GitBranchStorage)(repo_path[, remote, token])   | Store metrics in a separate git branch.                              |
 
 ### *class* umpyre.CollectorRegistry
 
@@ -346,29 +346,27 @@ Collect code statistics from root directory using AST parsing.
 
 Bases: [`MetricCollector`](umpyre.collectors.base.html.md#umpyre.collectors.base.MetricCollector)
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s Python files with radon.
 
 Tracks:
 
-- Cyclomatic complexity (average)
-- Maintainability index
+- Cyclomatic complexity (average over functions, methods and classes)
+- Maintainability index (average over files)
 - Total lines of code
 - Files analyzed
 
-#### NOTE
-Limited to recent commits (max_revisions) for performance.
+Needs radon (`pip install radon`); without it, the metrics carry an error.
 
 ### Example
 
 ```pycon
->>> # This requires wily to be installed and a git repo
->>> # Skip in doctest as it requires git setup
->>> True
+>>> WilyCollector(repo_path='.').max_revisions
+5
 ```
 
 #### collect()
 
-Collect complexity metrics using wily.
+Collect complexity metrics of the project’s current Python files.
 
 * **Returns:**
   - cyclomatic_avg: Average cyclomatic complexity
