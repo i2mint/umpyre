@@ -105,7 +105,7 @@ By default (if tools are available):
   - Last run status
   - Recent failure count
 
-- ⚠️ **Complexity** (requires `pip install wily`)
+- ⚠️ **Complexity** (requires `pip install radon`)
   - Cyclomatic complexity
   - Maintainability index
 
@@ -187,8 +187,8 @@ storage:
 - Run tests with `--cov-report=json` or `--cov-report=xml`
 - Coverage file should be in repo root
 
-### "wily not installed"
-- Install: `pip install wily`
+### "radon not installed"
+- Install: `pip install radon`
 - Or disable in config: `wily: { enabled: false }`
 
 ### "Not a git repository"

@@ -1,31 +1,34 @@
-"""Collector for complexity metrics using wily."""
+"""Collector for complexity metrics (cyclomatic complexity, maintainability index).
+
+Named after wily, whose metrics these are; they are computed with radon (the library
+wily itself uses) on the project's current files, so nothing checks out old commits.
+"""
 
 import os
-import subprocess
-import json
-import tempfile
+import tokenize
 from pathlib import Path
+from statistics import mean
 from typing import Optional
 
 from umpyre.collectors.base import MetricCollector, registry
+from umpyre.collectors.umpyre_collector import _python_files
 
 
 class WilyCollector(MetricCollector):
     """
-    Collect complexity metrics using wily.
+    Collect complexity metrics of the project's Python files with radon.
 
     Tracks:
-    - Cyclomatic complexity (average)
-    - Maintainability index
+    - Cyclomatic complexity (average over functions, methods and classes)
+    - Maintainability index (average over files)
     - Total lines of code
     - Files analyzed
 
-    Note: Limited to recent commits (max_revisions) for performance.
+    Needs radon (``pip install radon``); without it, the metrics carry an error.
 
     Example:
-        >>> # This requires wily to be installed and a git repo
-        >>> # Skip in doctest as it requires git setup
-        >>> True  # doctest: +SKIP
+        >>> WilyCollector(repo_path='.').max_revisions
+        5
     """
 
     def __init__(
@@ -38,9 +41,11 @@ class WilyCollector(MetricCollector):
         Initialize collector.
 
         Args:
-            repo_path: Path to git repository (defaults to current directory)
-            max_revisions: Number of recent commits to analyze (for speed)
-            operators: Wily operators to use (defaults to ['cyclomatic', 'maintainability'])
+            repo_path: Path to the project (defaults to current directory)
+            max_revisions: Kept for configuration compatibility; the metrics are
+                those of the current files, so it is not used.
+            operators: Kept for configuration compatibility (defaults to
+                ['cyclomatic', 'maintainability']); both metrics are always computed.
         """
         super().__init__()
         self.repo_path = repo_path or os.getcwd()
@@ -49,7 +54,7 @@ class WilyCollector(MetricCollector):
 
     def collect(self) -> dict:
         """
-        Collect complexity metrics using wily.
+        Collect complexity metrics of the project's current Python files.
 
         Returns:
             Dictionary with:
@@ -59,148 +64,39 @@ class WilyCollector(MetricCollector):
             - files_analyzed: Number of files analyzed
         """
         try:
-            # Check if wily is available
-            if not self._is_wily_available():
-                return self._empty_metrics(error="wily not installed")
+            from radon.complexity import cc_visit
+            from radon.metrics import mi_visit
+            from radon.raw import analyze
+        except ImportError:
+            return self._empty_metrics(error="radon not installed (pip install radon)")
 
-            # Check if repo is initialized
-            wily_cache = Path(self.repo_path) / ".wily"
-            if not wily_cache.exists():
-                # Build wily cache (limited revisions for speed)
-                self._build_wily_cache()
+        complexities, maintainabilities, loc, files, errors = [], [], 0, 0, []
+        for path in _python_files(Path(self.repo_path)):
+            try:
+                with tokenize.open(path) as file:  # honours a BOM or coding cookie
+                    code = file.read()
+                blocks = cc_visit(code)
+                maintainability = mi_visit(code, multi=True)
+                lines = analyze(code).loc
+            except Exception as error:  # a file radon cannot parse
+                errors.append(f"{path.name}: {error}")
+                continue
+            complexities.extend(block.complexity for block in blocks)
+            maintainabilities.append(maintainability)
+            loc += lines
+            files += 1
 
-            # Get latest metrics
-            metrics = self._get_latest_metrics()
-
-            return metrics
-
-        except Exception as e:
-            return self._empty_metrics(error=str(e))
-
-    def _is_wily_available(self) -> bool:
-        """Check if wily is installed."""
-        try:
-            subprocess.run(
-                ["wily", "--version"], capture_output=True, check=True, timeout=5
-            )
-            return True
-        except (subprocess.CalledProcessError, FileNotFoundError):
-            return False
-
-    def _build_wily_cache(self):
-        """Build wily cache with limited revisions."""
-        cmd = [
-            "wily",
-            "build",
-            self.repo_path,
-            "--max-revisions",
-            str(self.max_revisions),
-        ]
-
-        # Add operators
-        for operator in self.operators:
-            cmd.extend(["--operators", operator])
-
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            cwd=self.repo_path,
-            timeout=60,
-        )
-
-        if result.returncode != 0:
-            raise RuntimeError(f"wily build failed: {result.stderr}")
-
-    def _get_latest_metrics(self) -> dict:
-        """Extract metrics from wily report."""
-        # Get report in JSON format
-        result = subprocess.run(
-            ["wily", "report", self.repo_path, "--format", "json"],
-            capture_output=True,
-            text=True,
-            cwd=self.repo_path,
-            timeout=30,
-        )
-
-        if result.returncode != 0:
-            raise RuntimeError(f"wily report failed: {result.stderr}")
-
-        # Parse JSON output
-        try:
-            report = json.loads(result.stdout)
-        except json.JSONDecodeError:
-            # Fallback: parse text output
-            return self._parse_text_report()
-
-        # Extract metrics from JSON
-        return self._extract_metrics_from_json(report)
-
-    def _parse_text_report(self) -> dict:
-        """Parse text output as fallback (wily doesn't always output valid JSON)."""
-        result = subprocess.run(
-            ["wily", "report", self.repo_path],
-            capture_output=True,
-            text=True,
-            cwd=self.repo_path,
-            timeout=30,
-        )
-
-        # Simple parsing of key metrics from text
-        output = result.stdout
-
-        # This is a simplified parser - actual implementation would be more robust
         metrics = {
-            "cyclomatic_avg": 0.0,
-            "maintainability_index": 0.0,
-            "total_loc": 0,
-            "files_analyzed": 0,
+            "cyclomatic_avg": float(mean(complexities)) if complexities else 0.0,
+            "maintainability_index": (
+                float(mean(maintainabilities)) if maintainabilities else 0.0
+            ),
+            "total_loc": loc,
+            "files_analyzed": files,
         }
-
-        # Count files
-        metrics["files_analyzed"] = output.count(".py")
-
-        return metrics
-
-    def _extract_metrics_from_json(self, report: dict) -> dict:
-        """Extract metrics from JSON report."""
-        # Wily JSON structure varies, this is a best-effort extraction
-        metrics = {
-            "cyclomatic_avg": 0.0,
-            "maintainability_index": 0.0,
-            "total_loc": 0,
-            "files_analyzed": 0,
-        }
-
-        # Navigate report structure (this varies by wily version)
-        if isinstance(report, dict):
-            metrics["files_analyzed"] = len(report)
-
-            # Calculate averages
-            cyclomatic_values = []
-            maintainability_values = []
-            loc_values = []
-
-            for file_data in report.values():
-                if isinstance(file_data, dict):
-                    if "cyclomatic" in file_data:
-                        cyclomatic_values.append(file_data["cyclomatic"])
-                    if "maintainability" in file_data:
-                        maintainability_values.append(file_data["maintainability"])
-                    if "loc" in file_data:
-                        loc_values.append(file_data["loc"])
-
-            if cyclomatic_values:
-                metrics["cyclomatic_avg"] = sum(cyclomatic_values) / len(
-                    cyclomatic_values
-                )
-            if maintainability_values:
-                metrics["maintainability_index"] = sum(maintainability_values) / len(
-                    maintainability_values
-                )
-            if loc_values:
-                metrics["total_loc"] = sum(loc_values)
-
+        if errors:  # as UmpyreCollector reports them
+            metrics["errors"] = errors[:10]
+            metrics["total_errors"] = len(errors)
         return metrics
 
     @staticmethod

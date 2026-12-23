@@ -37,7 +37,7 @@ runs:
     - name: Install umpyre and dependencies
       shell: bash
       run: |
-        pip install umpyre coverage wily bandit interrogate
+        pip install umpyre coverage radon bandit interrogate
     
     - name: Collect and Store Metrics
       # Run on success, or on failure too when `force-run` is 'true'.
