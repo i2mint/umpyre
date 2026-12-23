@@ -1,6 +1,8 @@
 """Collector using AST-based code analysis (safe, no code execution)."""
 
 import os
+import subprocess
+import warnings
 import ast
 import re
 from pathlib import Path
@@ -133,9 +135,13 @@ class UmpyreCollector(MetricCollector):
         Returns:
             True if file should be analyzed
         """
-        # Skip excluded directories
+        # Skip excluded directories, as named inside the root (not above it)
+        try:
+            parts = Path(file_path).relative_to(self.root_path).parts
+        except ValueError:
+            parts = Path(file_path).parts
         for exclude_dir in self.exclude_dirs:
-            if exclude_dir in file_path.parts:
+            if exclude_dir in parts:
                 return False
 
         return True
@@ -235,7 +241,7 @@ class UmpyreCollector(MetricCollector):
 
         try:
             # Walk through all Python files
-            for filepath in root.rglob("*.py"):
+            for filepath in _python_files(root):
                 if not self._should_analyze(filepath):
                     continue
 
@@ -307,3 +313,46 @@ class UmpyreCollector(MetricCollector):
 
 # Register collector
 registry.register("umpyre_stats", UmpyreCollector)
+
+
+# Seconds to wait for ``git ls-files``
+_GIT_TIMEOUT_S = 60
+
+# Folders a walk skips when git cannot say which files are the project's
+_NOT_PROJECT_DIRS = frozenset(
+    {".venv", "venv", "site-packages", "node_modules", "build", "dist", ".git", ".tox"}
+)
+
+
+def _python_files(root: Path) -> list[Path]:
+    """The project's ``.py`` files under ``root``: those git tracks (so not a
+    ``.venv`` or build output in the checkout). Without git, outside a work tree, or
+    under a folder git tracks nothing in, every ``.py`` file found by a walk that
+    skips environments and build output."""
+    try:
+        listed = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z", "--", "*.py"],
+            capture_output=True,
+            check=True,
+            timeout=_GIT_TIMEOUT_S,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        if not isinstance(error, subprocess.CalledProcessError) or b"not a git" not in (
+            error.stderr or b""
+        ):  # git itself failed (missing, dubious ownership...): say so
+            warnings.warn(
+                f"Could not list the files git tracks under {root} ({error!r}); "
+                f"walking the folder instead."
+            )
+        return _walked_python_files(root)
+    names = (os.fsdecode(name) for name in listed.stdout.split(b"\0") if name)
+    paths = [root / name for name in names if (root / name).is_file()]
+    return paths or _walked_python_files(root)
+
+
+def _walked_python_files(root: Path) -> list[Path]:
+    return sorted(
+        path
+        for path in root.rglob("*.py")
+        if not _NOT_PROJECT_DIRS.intersection(path.relative_to(root).parts[:-1])
+    )
