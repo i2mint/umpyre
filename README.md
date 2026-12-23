@@ -164,10 +164,10 @@ Extracts test coverage from pytest-cov or coverage.py:
 - Supports JSON and XML formats
 
 ### WilyCollector
-Complexity metrics using wily (requires installation):
+Complexity metrics of the current files, computed with radon (`pip install radon`, the library wily uses):
 - Cyclomatic complexity
 - Maintainability index
-- Limited to recent commits for speed
+- Lines of code
 
 ### UmpyreCollector
 Code statistics using built-in analyzer:
@@ -189,7 +189,7 @@ collectors:
   
   wily:
     enabled: true
-    max_revisions: 5  # Limit for performance
+    max_revisions: 5  # Not used: metrics are those of the current files
     operators: [cyclomatic, maintainability]
   
   coverage:
