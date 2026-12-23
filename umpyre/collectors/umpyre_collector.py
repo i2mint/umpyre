@@ -1,6 +1,7 @@
 """Collector using AST-based code analysis (safe, no code execution)."""
 
 import os
+import subprocess
 import ast
 import re
 from pathlib import Path
@@ -133,9 +134,13 @@ class UmpyreCollector(MetricCollector):
         Returns:
             True if file should be analyzed
         """
-        # Skip excluded directories
+        # Skip excluded directories, as named inside the root (not above it)
+        try:
+            parts = Path(file_path).relative_to(self.root_path).parts
+        except ValueError:
+            parts = Path(file_path).parts
         for exclude_dir in self.exclude_dirs:
-            if exclude_dir in file_path.parts:
+            if exclude_dir in parts:
                 return False
 
         return True
@@ -235,7 +240,7 @@ class UmpyreCollector(MetricCollector):
 
         try:
             # Walk through all Python files
-            for filepath in root.rglob("*.py"):
+            for filepath in _python_files(root):
                 if not self._should_analyze(filepath):
                     continue
 
@@ -307,3 +312,24 @@ class UmpyreCollector(MetricCollector):
 
 # Register collector
 registry.register("umpyre_stats", UmpyreCollector)
+
+
+# Seconds to wait for ``git ls-files``
+_GIT_TIMEOUT_S = 60
+
+
+def _python_files(root: Path) -> list[Path]:
+    """The project's ``.py`` files under ``root``: those git tracks (so not a
+    ``.venv`` or build output in the checkout), or every one if ``root`` is not in
+    a git work tree or git is missing."""
+    try:
+        listed = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z", "--", "*.py"],
+            capture_output=True,
+            check=True,
+            timeout=_GIT_TIMEOUT_S,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return sorted(root.rglob("*.py"))
+    paths = (root / name for name in listed.stdout.decode().split("\0") if name)
+    return [path for path in paths if path.is_file()]
