@@ -1,17 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-23 16:04 UTC** from commit 16f2b44 on branch master, for **umpyre 0.1.13** (from pyproject.toml).
+This documentation was built on **2026-12-23 18:30 UTC** from commit a05a3fa on branch master, for **umpyre 0.1.14** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.13) is behind the latest release on PyPI (0.1.14): `pip install umpyre` gives newer code than these docs describe.
+- The documented version (0.1.14) is behind the latest release on PyPI (0.1.15): `pip install umpyre` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 16f2b44cf7ce4aef3f6790b5712c4a302e1bd73b |
+| Commit              | a05a3fa3faba19c19a60a0ec86dc9d7380db95f9 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,15 +22,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/umpyre                                                                 |
-| Run          | 51376204902                                                                   |
+| Run          | 51407065780                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 16f2b44cf7ce4aef3f6790b5712c4a302e1bd73b (in the history of the built commit) |
+| Event commit | a05a3fa3faba19c19a60a0ec86dc9d7380db95f9 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.28  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +49,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.14, newer than the documented version (0.1.13).
+Latest release: 0.1.15, newer than the documented version (0.1.14).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/umpyre && cd umpyre
-git checkout 16f2b44cf7ce4aef3f6790b5712c4a302e1bd73b
-pip install "epythet==0.2.28"
+git checkout a05a3fa3faba19c19a60a0ec86dc9d7380db95f9
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

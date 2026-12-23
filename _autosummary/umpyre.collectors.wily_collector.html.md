@@ -28,6 +28,10 @@ Needs radon (`pip install radon`); without it, the metrics carry an error.
 ### Example
 
 ```pycon
+>>> # This requires wily to be installed and a git repo
+>>> # Skip in doctest as it requires git setup
+>>> True
+>>> # (That was before radon: now neither wily nor git is needed)
 >>> WilyCollector(repo_path='.').max_revisions
 5
 ```

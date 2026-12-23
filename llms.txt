@@ -21,7 +21,7 @@
 - [umpyre.storage.formats](_autosummary/umpyre.storage.formats.html.md): JSON and CSV serialization for metrics.
 - [umpyre.storage.git_branch](_autosummary/umpyre.storage.git_branch.html.md): Git branch-based storage operations.
 - [umpyre.storage.query_utils](_autosummary/umpyre.storage.query_utils.html.md): Helper utilities for working with umpyre metrics storage.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 16:04 UTC from commit 16f2b44 on branch master, for umpyr...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 18:30 UTC from commit a05a3fa on branch master, for umpyr...
 
 ## Optional
 

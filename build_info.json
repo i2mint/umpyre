@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T16:04:26Z",
+  "built_at": "2026-12-23T18:30:43Z",
   "package": {
     "name": "umpyre",
-    "version": "0.1.13",
+    "version": "0.1.14",
     "display_name": "umpyre",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "16f2b44cf7ce4aef3f6790b5712c4a302e1bd73b",
-    "short_commit": "16f2b44",
+    "commit": "a05a3fa3faba19c19a60a0ec86dc9d7380db95f9",
+    "short_commit": "a05a3fa",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/umpyre",
-    "commit_url": "https://github.com/i2mint/umpyre/commit/16f2b44cf7ce4aef3f6790b5712c4a302e1bd73b",
+    "commit_url": "https://github.com/i2mint/umpyre/commit/a05a3fa3faba19c19a60a0ec86dc9d7380db95f9",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/umpyre",
-    "sha": "16f2b44cf7ce4aef3f6790b5712c4a302e1bd73b",
+    "sha": "a05a3fa3faba19c19a60a0ec86dc9d7380db95f9",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51376204902",
-    "run_url": "https://github.com/i2mint/umpyre/actions/runs/51376204902",
+    "run_id": "51407065780",
+    "run_url": "https://github.com/i2mint/umpyre/actions/runs/51407065780",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.28",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.14",
+    "latest": "0.1.15",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/umpyre && cd umpyre\ngit checkout 16f2b44cf7ce4aef3f6790b5712c4a302e1bd73b\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/umpyre && cd umpyre\ngit checkout a05a3fa3faba19c19a60a0ec86dc9d7380db95f9\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.13) is behind the latest release on PyPI (0.1.14): `pip install umpyre` gives newer code than these docs describe."
+      "The documented version (0.1.14) is behind the latest release on PyPI (0.1.15): `pip install umpyre` gives newer code than these docs describe."
     ]
   }
 }
