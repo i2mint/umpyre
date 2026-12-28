@@ -187,7 +187,14 @@ Code statistics using built-in analyzer:
 ### Which files are counted
 `WilyCollector` and `UmpyreCollector` read the Python files that git tracks. The files of a submodule are not among them: that is another project, with metrics of its own.
 
-Outside git, they read every Python file in the folder, but for environments (`.venv`, any folder with a `pyvenv.cfg`, `node_modules`, `.tox`...) and build output. **After version 0.1.15 a package named `build` or `dist` is counted there too:** for `pkg/a.py` and `pkg/build/__init__.py`, `files_analyzed` was 1 and is now 2. In a git checkout, as in CI, these numbers do not change.
+Where git cannot list them (outside git, in a folder git tracks nothing in, or in a checkout git refuses because another user owns it), they read every Python file in the folder, but for environments and build output. **What is left out there changed after version 0.1.15:**
+
+| Folder | Up to 0.1.15 | After |
+|---|---|---|
+| A package named `build` or `dist` (with an `__init__.py`) | left out | counted |
+| `.nox`, `.eggs`, `__pypackages__`, any folder with a `pyvenv.cfg` | counted | left out |
+
+For `pkg/a.py` and `pkg/build/__init__.py`, `files_analyzed` was 1 and is now 2. Where git lists the files, these numbers do not change.
 
 ## Configuration Reference
 

@@ -18,7 +18,8 @@ needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
 def _no_user_git_config(monkeypatch):
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
-    monkeypatch.delenv("GIT_DIR", raising=False)
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_ALLOW_PROTOCOL"):
+        monkeypatch.delenv(name, raising=False)
 
 
 def _write(root, *names):
@@ -33,7 +34,7 @@ def _found(root):
 
 def _git(root, *args):
     identity = ["-c", "user.name=a", "-c", "user.email=a@example.com"]
-    allow = ["-c", "protocol.file.allow=always"]
+    allow = ["-c", "protocol.file.allow=always", "-c", "commit.gpgsign=false"]
     subprocess.run(
         ["git", "-C", str(root), *identity, *allow, *args],
         check=True,
@@ -134,6 +135,19 @@ def test_the_walk_does_not_enter_what_it_skips(outside_git, monkeypatch):
     monkeypatch.setattr(os, "scandir", record)
     assert _found(outside_git) == ["pkg/a.py"]
     assert entered and not {"deep", "lib"}.intersection(entered)
+
+
+def test_a_folder_that_is_closed_stops_nothing(outside_git, monkeypatch):
+    _write(outside_git, "pkg/a.py", "closed/x.py", "build/x.py")
+    stat = os.stat
+
+    def refuse(path, *args, **kwargs):  # as a folder that may not be entered
+        if os.path.basename(os.path.dirname(str(path))) in ("closed", "build"):
+            raise PermissionError(13, "Permission denied", str(path))
+        return stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "stat", refuse)
+    assert "pkg/a.py" in _found(outside_git)
 
 
 @pytest.mark.parametrize("name", ["build", ".venv"])

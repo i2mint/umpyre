@@ -59,9 +59,10 @@ def _walked_python_files(root: Path) -> list[Path]:
 
 
 def _is_of_the_project(folder: Path) -> bool:
+    # os.path.isfile and not Path.is_file, which may raise for a folder that is closed
     if folder.name in _BUILD_DIRS:
-        return (folder / "__init__.py").is_file()
-    is_environment = (folder / "pyvenv.cfg").is_file()
+        return os.path.isfile(folder / "__init__.py")
+    is_environment = os.path.isfile(folder / "pyvenv.cfg")
     return folder.name not in _NOT_PROJECT_DIRS and not is_environment
 
 
