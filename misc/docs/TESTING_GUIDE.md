@@ -160,24 +160,19 @@ time umpyre collect --no-store
 # If slower, check which collector is taking time
 ```
 
-### Step 4: Test with Wily (Optional)
+### Step 4: Test the Complexity Metrics (Optional)
 
 ```bash
-# Install wily
-pip install wily
+# Install radon, which computes them
+pip install "umpyre[complexity]"
 
-# Update config to enable wily
+# Enable their collector, which is named after wily
 cat >> .github/umpyre-config.yml << 'EOF'
 collectors:
   wily:
     enabled: true
-    max_revisions: 3  # Keep it small for testing
 EOF
 
-# Build wily cache (first time is slow)
-wily build . --max-revisions 3
-
-# Collect with wily
 umpyre collect
 ```
 
@@ -310,8 +305,7 @@ collectors:
 ### Issue: Collection is slow (>30s)
 
 **Check:**
-- Disable wily if not needed
-- Reduce `max_revisions` for wily
+- Disable the complexity metrics (`wily`) if not needed
 - Check if repository is very large
 
 ### Issue: Branch push fails
