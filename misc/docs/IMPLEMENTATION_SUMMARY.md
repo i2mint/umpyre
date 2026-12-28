@@ -31,9 +31,8 @@ All collectors implement the `MetricCollector` base class with Mapping interface
   - Auto-detects coverage files in standard locations
 
 - **WilyCollector** ✅
-  - Complexity metrics using wily
+  - Complexity metrics using radon, on the current files
   - Cyclomatic complexity and maintainability index
-  - Limited to 5 recent commits for performance
 
 - **UmpyreCollector** ✅
   - Uses existing `python_code_stats.py` module
@@ -205,7 +204,7 @@ pytest tests/ -v
    - Tries to execute `setup.py` during analysis
    - 2 tests skipped due to these issues
 
-2. **WilyCollector**: Requires wily installation and git history
+2. **WilyCollector**: Requires radon (`pip install umpyre[complexity]`)
 
 3. **WorkflowStatusCollector**: Subject to GitHub API rate limits (5000 req/hour with auth)
 

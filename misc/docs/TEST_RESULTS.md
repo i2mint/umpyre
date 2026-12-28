@@ -108,7 +108,7 @@ The astate repository is a good test case because:
 However, to get full metrics:
 1. Generate coverage reports first
 2. Ensure GitHub Actions are enabled (for workflow_status)
-3. Install wily separately if you want complexity metrics
+3. Install radon (`pip install umpyre[complexity]`) if you want complexity metrics
 
 ### Next Steps
 

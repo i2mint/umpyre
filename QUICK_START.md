@@ -105,7 +105,7 @@ By default (if tools are available):
   - Last run status
   - Recent failure count
 
-- ⚠️ **Complexity** (requires `pip install radon`)
+- ⚠️ **Complexity** (requires `pip install umpyre[complexity]`)
   - Cyclomatic complexity
   - Maintainability index
 
@@ -188,7 +188,7 @@ storage:
 - Coverage file should be in repo root
 
 ### "radon not installed"
-- Install: `pip install radon`
+- Install: `pip install umpyre[complexity]`
 - Or disable in config: `wily: { enabled: false }`
 
 ### "Not a git repository"

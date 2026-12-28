@@ -4,6 +4,7 @@ Named after wily, whose metrics these are; they are computed with radon (the lib
 wily itself uses) on the project's current files, so nothing checks out old commits.
 """
 
+import ast
 import os
 import tokenize
 from pathlib import Path
@@ -11,7 +12,7 @@ from statistics import mean
 from typing import Optional
 
 from umpyre.collectors.base import MetricCollector, registry
-from umpyre.collectors.umpyre_collector import _python_files
+from umpyre.collectors.python_files import file_error, python_files
 
 
 class WilyCollector(MetricCollector):
@@ -19,12 +20,12 @@ class WilyCollector(MetricCollector):
     Collect complexity metrics of the project's Python files with radon.
 
     Tracks:
-    - Cyclomatic complexity (average over functions, methods and classes)
+    - Cyclomatic complexity (average over functions and methods)
     - Maintainability index (average over files)
     - Total lines of code
     - Files analyzed
 
-    Needs radon (``pip install radon``); without it, the metrics carry an error.
+    Needs radon (``pip install umpyre[complexity]``); without it, the metrics carry an error.
 
     Example:
         >>> # This requires wily to be installed and a git repo
@@ -62,32 +63,48 @@ class WilyCollector(MetricCollector):
 
         Returns:
             Dictionary with:
-            - cyclomatic_avg: Average cyclomatic complexity
+            - cyclomatic_avg: Average cyclomatic complexity of the functions and
+              methods (a class is not counted beside its methods, and what is defined
+              inside a function is part of it)
             - maintainability_index: Maintainability index score
             - total_loc: Total lines of code
             - files_analyzed: Number of files analyzed
         """
         try:
-            from radon.complexity import cc_visit
-            from radon.metrics import mi_visit
+            from radon.metrics import h_visit_ast, mi_compute
             from radon.raw import analyze
+            from radon.visitors import ComplexityVisitor, Function
         except ImportError:
-            return self._empty_metrics(error="radon not installed (pip install radon)")
+            return self._empty_metrics(
+                error="radon not installed (pip install umpyre[complexity])"
+            )
 
         complexities, maintainabilities, loc, files, errors = [], [], 0, 0, []
-        for path in _python_files(Path(self.repo_path)):
+        root = Path(self.repo_path)
+        for path in python_files(root):
             try:
                 with tokenize.open(path) as file:  # honours a BOM or coding cookie
                     code = file.read()
-                blocks = cc_visit(code)
-                maintainability = mi_visit(code, multi=True)
-                lines = analyze(code).loc
+                tree = ast.parse(code)
+                visitor = ComplexityVisitor.from_ast(tree)
+                raw = analyze(code)
+                # radon's mi_visit(code, multi=True), which would parse the code again
+                maintainability = mi_compute(
+                    h_visit_ast(tree).total.volume,
+                    visitor.total_complexity,
+                    raw.lloc,
+                    (raw.comments + raw.multi) / raw.sloc * 100 if raw.sloc else 0,
+                )
             except Exception as error:  # a file radon cannot parse
-                errors.append(f"{path.name}: {error}")
+                errors.append(file_error(path, root, error))
                 continue
-            complexities.extend(block.complexity for block in blocks)
+            complexities.extend(
+                block.complexity
+                for block in visitor.blocks
+                if isinstance(block, Function)
+            )
             maintainabilities.append(maintainability)
-            loc += lines
+            loc += raw.loc
             files += 1
 
         metrics = {

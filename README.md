@@ -164,10 +164,19 @@ Extracts test coverage from pytest-cov or coverage.py:
 - Supports JSON and XML formats
 
 ### WilyCollector
-Complexity metrics of the current files, computed with radon (`pip install radon`, the library wily uses):
-- Cyclomatic complexity
+Complexity metrics of the current files, computed with radon (`pip install umpyre[complexity]`):
+- Cyclomatic complexity, averaged over functions and methods
 - Maintainability index
 - Lines of code
+
+**`cyclomatic_avg` changed after version 0.1.15.** In 0.1.14 and 0.1.15 a class was counted too, beside its own methods. For a class with two methods, of complexity 1 and 3, and a function of complexity 3:
+
+| | Counted | `cyclomatic_avg` |
+|---|---|---|
+| 0.1.14 and 0.1.15 | 3 + 1 + 3, and 3 for the class | 2.5 |
+| After | 3 + 1 + 3 | 2.33 |
+
+So a small step in the history of this number at that version is not a change in the code.
 
 ### UmpyreCollector
 Code statistics using built-in analyzer:

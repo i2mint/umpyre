@@ -12,6 +12,10 @@ keywords = ["code analysis", "metrics", "CI/CD", "quality tracking"]
 authors = []
 dependencies = ["dol", "pandas", "pyyaml", "requests"]
 
+[project.optional-dependencies]
+# The complexity metrics (cyclomatic complexity, maintainability index)
+complexity = ["radon"]
+
 [project.scripts]
 umpyre = "umpyre.cli:main"
 
@@ -20,6 +24,9 @@ text = "Apache-2.0"
 
 [project.urls]
 Homepage = "https://github.com/i2mint/umpyre"
+
+[tool.wads.ci.install]
+extras = ["complexity"]
 
 [tool.ruff]
 line-length = 88
