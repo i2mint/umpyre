@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=468bc497"></script>
+    <script src="_static/documentation_options.js?v=e2f3408e"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.14" />
+  <meta name="docsearch:version" content="0.1.15" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -345,7 +345,7 @@
 <section id="quick-start">
 <h2>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading">#</a></h2>
 <section id="create-configuration">
-<h3>1. Create Configuration<a class="headerlink" href="#create-configuration" title="Link to this heading">#</a></h3>
+<span id="1-create-configuration"></span><h3>1. Create Configuration<a class="headerlink" href="#create-configuration" title="Link to this heading">#</a></h3>
 <p>Create <code class="docutils literal notranslate"><span class="pre">.github/umpyre-config.yml</span></code>:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="s">"1.0"</span>
 
@@ -369,7 +369,7 @@
 </div>
 </section>
 <section id="add-to-github-actions">
-<h3>2. Add to GitHub Actions<a class="headerlink" href="#add-to-github-actions" title="Link to this heading">#</a></h3>
+<span id="2-add-to-github-actions"></span><h3>2. Add to GitHub Actions<a class="headerlink" href="#add-to-github-actions" title="Link to this heading">#</a></h3>
 <p>In your <code class="docutils literal notranslate"><span class="pre">.github/workflows/ci.yml</span></code> (after successful PyPI publish):</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Track Code Metrics</span>
 <span class="w">  </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">success()</span><span class="w">  </span><span class="c1"># Only track metrics after successful publish</span>
@@ -380,17 +380,17 @@
 <span class="w">    </span><span class="nt">config-path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.github/umpyre-config.yml</span><span class="w">  </span><span class="c1"># Optional: defaults to this path</span>
 </pre></div>
 </div>
-<p><strong>Important</strong>: Metrics collection has <strong>triple-layer failure protection</strong> and will never break your CI pipeline. See <a class="reference internal" href="#FAILURE_PROTECTION.md"><span class="xref myst">FAILURE_PROTECTION.md</span></a> for details.</p>
+<p><strong>Important</strong>: Metrics collection has <strong>triple-layer failure protection</strong> and will never break your CI pipeline. See <a class="reference external" href="FAILURE_PROTECTION.md"><span class="xref myst">FAILURE_PROTECTION.md</span></a> for details.</p>
 </section>
 <section id="view-metrics">
-<h3>3. View Metrics<a class="headerlink" href="#view-metrics" title="Link to this heading">#</a></h3>
+<span id="3-view-metrics"></span><h3>3. View Metrics<a class="headerlink" href="#view-metrics" title="Link to this heading">#</a></h3>
 <p>Metrics are stored in the <code class="docutils literal notranslate"><span class="pre">code-metrics</span></code> branch:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">metrics.json</span></code> - Latest snapshot</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">metrics.csv</span></code> - Flat format for analysis</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">history/</span></code> - Flat historical records (filename format: <code class="docutils literal notranslate"><span class="pre">YYYY_MM_DD_HH_MM_SS__commit__version.json</span></code>)</p></li>
 </ul>
-<p>See <a class="reference internal" href="#STORAGE_STRUCTURE.md"><span class="xref myst">STORAGE_STRUCTURE.md</span></a> for full details on storage design and querying.</p>
+<p>See <a class="reference external" href="STORAGE_STRUCTURE.md"><span class="xref myst">STORAGE_STRUCTURE.md</span></a> for full details on storage design and querying.</p>
 </section>
 </section>
 <section id="cli-usage">
@@ -492,12 +492,33 @@ ls<span class="w"> </span>history/<span class="w"> </span><span class="p">|</spa
 </section>
 <section id="wilycollector">
 <h3>WilyCollector<a class="headerlink" href="#wilycollector" title="Link to this heading">#</a></h3>
-<p>Complexity metrics of the current files, computed with radon (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">radon</span></code>, the library wily uses):</p>
+<p>Complexity metrics of the current files, computed with radon (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">umpyre[complexity]</span></code>):</p>
 <ul class="simple">
-<li><p>Cyclomatic complexity</p></li>
+<li><p>Cyclomatic complexity, averaged over functions and methods</p></li>
 <li><p>Maintainability index</p></li>
 <li><p>Lines of code</p></li>
 </ul>
+<p><strong><code class="docutils literal notranslate"><span class="pre">cyclomatic_avg</span></code> changed after version 0.1.15.</strong> In 0.1.14 and 0.1.15 a class was counted too, beside its own methods. For a class with two methods, of complexity 1 and 3, and a function of complexity 3:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Counted</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">cyclomatic_avg</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0.1.14 and 0.1.15</p></td>
+<td><p>3 + 1 + 3, and 3 for the class</p></td>
+<td><p>2.5</p></td>
+</tr>
+<tr class="row-odd"><td><p>After</p></td>
+<td><p>3 + 1 + 3</p></td>
+<td><p>2.33</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>So a small step in the history of this number at that version is not a change in the code.</p>
 </section>
 <section id="umpyrecollector">
 <h3>UmpyreCollector<a class="headerlink" href="#umpyrecollector" title="Link to this heading">#</a></h3>
@@ -570,7 +591,7 @@ ls<span class="w"> </span>history/<span class="w"> </span><span class="p">|</spa
 </div>
 </section>
 <section id="metric-schema-v1-0">
-<h2>Metric Schema (v1.0)<a class="headerlink" href="#metric-schema-v1-0" title="Link to this heading">#</a></h2>
+<span id="metric-schema-v10"></span><h2>Metric Schema (v1.0)<a class="headerlink" href="#metric-schema-v1-0" title="Link to this heading">#</a></h2>
 <div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
 <span class="w">  </span><span class="nt">"schema_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2025-01-15T10:30:00Z"</span><span class="p">,</span>
@@ -652,7 +673,7 @@ ls<span class="w"> </span>history/<span class="w"> </span><span class="p">|</spa
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 18:30 UTC from <a href="https://github.com/i2mint/umpyre/commit/a05a3fa3faba19c19a60a0ec86dc9d7380db95f9">a05a3fa</a> (master) · umpyre 0.1.14 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-28 10:29 UTC from <a href="https://github.com/i2mint/umpyre/commit/a57a9f50efb12b511ccb1f31374caf9a8c5beca0">a57a9f5</a> (master) · umpyre 0.1.15 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

@@ -11,6 +11,7 @@
 - [umpyre.collectors](_autosummary/umpyre.collectors.html.md): Collectors package - metric collection implementations.
 - [umpyre.collectors.base](_autosummary/umpyre.collectors.base.html.md): Base collector class with Mapping interface.
 - [umpyre.collectors.coverage_collector](_autosummary/umpyre.collectors.coverage_collector.html.md): Collector for test coverage metrics.
+- [umpyre.collectors.python_files](_autosummary/umpyre.collectors.python_files.html.md): The Python files of a project, and what to say of one that cannot be read.
 - [umpyre.collectors.umpyre_collector](_autosummary/umpyre.collectors.umpyre_collector.html.md): Collector using AST-based code analysis (safe, no code execution).
 - [umpyre.collectors.wily_collector](_autosummary/umpyre.collectors.wily_collector.html.md): Collector for complexity metrics (cyclomatic complexity, maintainability index).
 - [umpyre.collectors.workflow_status](_autosummary/umpyre.collectors.workflow_status.html.md): Collector for GitHub workflow status using GitHub API.
@@ -21,7 +22,7 @@
 - [umpyre.storage.formats](_autosummary/umpyre.storage.formats.html.md): JSON and CSV serialization for metrics.
 - [umpyre.storage.git_branch](_autosummary/umpyre.storage.git_branch.html.md): Git branch-based storage operations.
 - [umpyre.storage.query_utils](_autosummary/umpyre.storage.query_utils.html.md): Helper utilities for working with umpyre metrics storage.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 18:30 UTC from commit a05a3fa on branch master, for umpyr...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-28 10:29 UTC from commit a57a9f5 on branch master, for umpyr...
 
 ## Optional
 

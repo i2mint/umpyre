@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=468bc497"></script>
+    <script src="../_static/documentation_options.js?v=e2f3408e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.14" />
+  <meta name="docsearch:version" content="0.1.15" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -310,6 +310,7 @@
 <li class="toctree-l2 current active has-children"><a aria-current="page" class="current reference internal" href="#">umpyre.collectors</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="umpyre.collectors.base.html">umpyre.collectors.base</a></li>
 <li class="toctree-l3"><a class="reference internal" href="umpyre.collectors.coverage_collector.html">umpyre.collectors.coverage_collector</a></li>
+<li class="toctree-l3"><a class="reference internal" href="umpyre.collectors.python_files.html">umpyre.collectors.python_files</a></li>
 <li class="toctree-l3"><a class="reference internal" href="umpyre.collectors.umpyre_collector.html">umpyre.collectors.umpyre_collector</a></li>
 <li class="toctree-l3"><a class="reference internal" href="umpyre.collectors.wily_collector.html">umpyre.collectors.wily_collector</a></li>
 <li class="toctree-l3"><a class="reference internal" href="umpyre.collectors.workflow_status.html">umpyre.collectors.workflow_status</a></li>
@@ -628,12 +629,12 @@ to collected metrics, enabling flexible composition and iteration.</p>
 <p>Collect complexity metrics of the project’s Python files with radon.</p>
 <p>Tracks:</p>
 <ul class="simple">
-<li><p>Cyclomatic complexity (average over functions, methods and classes)</p></li>
+<li><p>Cyclomatic complexity (average over functions and methods)</p></li>
 <li><p>Maintainability index (average over files)</p></li>
 <li><p>Total lines of code</p></li>
 <li><p>Files analyzed</p></li>
 </ul>
-<p>Needs radon (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">radon</span></code>); without it, the metrics carry an error.</p>
+<p>Needs radon (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">umpyre[complexity]</span></code>); without it, the metrics carry an error.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># This requires wily to be installed and a git repo</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># Skip in doctest as it requires git setup</span>
@@ -652,7 +653,9 @@ to collected metrics, enabling flexible composition and iteration.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><ul class="simple">
-<li><p>cyclomatic_avg: Average cyclomatic complexity</p></li>
+<li><p>cyclomatic_avg: Average cyclomatic complexity of the functions and
+methods (a class is not counted beside its methods, and what is defined
+inside a function is part of it)</p></li>
 <li><p>maintainability_index: Maintainability index score</p></li>
 <li><p>total_loc: Total lines of code</p></li>
 <li><p>files_analyzed: Number of files analyzed</p></li>
@@ -728,13 +731,16 @@ to collected metrics, enabling flexible composition and iteration.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="umpyre.collectors.coverage_collector.html#module-umpyre.collectors.coverage_collector" title="umpyre.collectors.coverage_collector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">coverage_collector</span></code></a></p></td>
 <td><p>Collector for test coverage metrics.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="umpyre.collectors.umpyre_collector.html#module-umpyre.collectors.umpyre_collector" title="umpyre.collectors.umpyre_collector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">umpyre_collector</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="umpyre.collectors.python_files.html#module-umpyre.collectors.python_files" title="umpyre.collectors.python_files"><code class="xref py py-obj docutils literal notranslate"><span class="pre">python_files</span></code></a></p></td>
+<td><p>The Python files of a project, and what to say of one that cannot be read.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="umpyre.collectors.umpyre_collector.html#module-umpyre.collectors.umpyre_collector" title="umpyre.collectors.umpyre_collector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">umpyre_collector</span></code></a></p></td>
 <td><p>Collector using AST-based code analysis (safe, no code execution).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="umpyre.collectors.wily_collector.html#module-umpyre.collectors.wily_collector" title="umpyre.collectors.wily_collector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wily_collector</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="umpyre.collectors.wily_collector.html#module-umpyre.collectors.wily_collector" title="umpyre.collectors.wily_collector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wily_collector</span></code></a></p></td>
 <td><p>Collector for complexity metrics (cyclomatic complexity, maintainability index).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="umpyre.collectors.workflow_status.html#module-umpyre.collectors.workflow_status" title="umpyre.collectors.workflow_status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">workflow_status</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="umpyre.collectors.workflow_status.html#module-umpyre.collectors.workflow_status" title="umpyre.collectors.workflow_status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">workflow_status</span></code></a></p></td>
 <td><p>Collector for GitHub workflow status using GitHub API.</p></td>
 </tr>
 </tbody>

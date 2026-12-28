@@ -350,12 +350,12 @@ Collect complexity metrics of the project’s Python files with radon.
 
 Tracks:
 
-- Cyclomatic complexity (average over functions, methods and classes)
+- Cyclomatic complexity (average over functions and methods)
 - Maintainability index (average over files)
 - Total lines of code
 - Files analyzed
 
-Needs radon (`pip install radon`); without it, the metrics carry an error.
+Needs radon (`pip install umpyre[complexity]`); without it, the metrics carry an error.
 
 ### Example
 
@@ -373,7 +373,9 @@ Needs radon (`pip install radon`); without it, the metrics carry an error.
 Collect complexity metrics of the project’s current Python files.
 
 * **Returns:**
-  - cyclomatic_avg: Average cyclomatic complexity
+  - cyclomatic_avg: Average cyclomatic complexity of the functions and
+    methods (a class is not counted beside its methods, and what is defined
+    inside a function is part of it)
   - maintainability_index: Maintainability index score
   - total_loc: Total lines of code
   - files_analyzed: Number of files analyzed

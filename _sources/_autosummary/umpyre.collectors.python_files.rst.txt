@@ -1,0 +1,13 @@
+umpyre.collectors.python\_files
+===============================
+
+.. automodule:: umpyre.collectors.python_files
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      file_error
+      python_files
+   

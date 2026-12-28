@@ -1,4 +1,4 @@
-> built 2026-12-23 18:30 UTC from a05a3fa (master) · umpyre 0.1.14. Details: build_info.json
+> built 2026-12-28 10:29 UTC from a57a9f5 (master) · umpyre 0.1.15. Details: build_info.json
 
 # index.html.md
 
@@ -65,7 +65,7 @@ In your `.github/workflows/ci.yml` (after successful PyPI publish):
     config-path: .github/umpyre-config.yml  # Optional: defaults to this path
 ```
 
-**Important**: Metrics collection has **triple-layer failure protection** and will never break your CI pipeline. See [FAILURE_PROTECTION.md]() for details.
+**Important**: Metrics collection has **triple-layer failure protection** and will never break your CI pipeline. See [FAILURE_PROTECTION.md](FAILURE_PROTECTION.md) for details.
 
 ### 3. View Metrics
 
@@ -75,7 +75,7 @@ Metrics are stored in the `code-metrics` branch:
 - `metrics.csv` - Flat format for analysis
 - `history/` - Flat historical records (filename format: `YYYY_MM_DD_HH_MM_SS__commit__version.json`)
 
-See [STORAGE_STRUCTURE.md]() for full details on storage design and querying.
+See [STORAGE_STRUCTURE.md](STORAGE_STRUCTURE.md) for full details on storage design and querying.
 
 ## CLI Usage
 
@@ -175,11 +175,20 @@ Extracts test coverage from pytest-cov or coverage.py:
 
 ### WilyCollector
 
-Complexity metrics of the current files, computed with radon (`pip install radon`, the library wily uses):
+Complexity metrics of the current files, computed with radon (`pip install umpyre[complexity]`):
 
-- Cyclomatic complexity
+- Cyclomatic complexity, averaged over functions and methods
 - Maintainability index
 - Lines of code
+
+**`cyclomatic_avg` changed after version 0.1.15.** In 0.1.14 and 0.1.15 a class was counted too, beside its own methods. For a class with two methods, of complexity 1 and 3, and a function of complexity 3:
+
+|                   | Counted                        |   `cyclomatic_avg` |
+|-------------------|--------------------------------|--------------------|
+| 0.1.14 and 0.1.15 | 3 + 1 + 3, and 3 for the class |               2.5  |
+| After             | 3 + 1 + 3                      |               2.33 |
+
+So a small step in the history of this number at that version is not a change in the code.
 
 ### UmpyreCollector
 
@@ -692,12 +701,12 @@ Collect complexity metrics of the project’s Python files with radon.
 
 Tracks:
 
-- Cyclomatic complexity (average over functions, methods and classes)
+- Cyclomatic complexity (average over functions and methods)
 - Maintainability index (average over files)
 - Total lines of code
 - Files analyzed
 
-Needs radon (`pip install radon`); without it, the metrics carry an error.
+Needs radon (`pip install umpyre[complexity]`); without it, the metrics carry an error.
 
 ### Example
 
@@ -715,7 +724,9 @@ Needs radon (`pip install radon`); without it, the metrics carry an error.
 Collect complexity metrics of the project’s current Python files.
 
 * **Returns:**
-  - cyclomatic_avg: Average cyclomatic complexity
+  - cyclomatic_avg: Average cyclomatic complexity of the functions and
+    methods (a class is not counted beside its methods, and what is defined
+    inside a function is part of it)
   - maintainability_index: Maintainability index score
   - total_loc: Total lines of code
   - files_analyzed: Number of files analyzed
@@ -1127,12 +1138,12 @@ Collect complexity metrics of the project’s Python files with radon.
 
 Tracks:
 
-- Cyclomatic complexity (average over functions, methods and classes)
+- Cyclomatic complexity (average over functions and methods)
 - Maintainability index (average over files)
 - Total lines of code
 - Files analyzed
 
-Needs radon (`pip install radon`); without it, the metrics carry an error.
+Needs radon (`pip install umpyre[complexity]`); without it, the metrics carry an error.
 
 ### Example
 
@@ -1150,7 +1161,9 @@ Needs radon (`pip install radon`); without it, the metrics carry an error.
 Collect complexity metrics of the project’s current Python files.
 
 * **Returns:**
-  - cyclomatic_avg: Average cyclomatic complexity
+  - cyclomatic_avg: Average cyclomatic complexity of the functions and
+    methods (a class is not counted beside its methods, and what is defined
+    inside a function is part of it)
   - maintainability_index: Maintainability index score
   - total_loc: Total lines of code
   - files_analyzed: Number of files analyzed
@@ -1205,6 +1218,7 @@ Collect workflow status from GitHub API.
 | [`base`](_autosummary/umpyre.collectors.base.html.md#module-umpyre.collectors.base)                             | Base collector class with Mapping interface.                                     |
 |-----------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
 | [`coverage_collector`](_autosummary/umpyre.collectors.coverage_collector.html.md#module-umpyre.collectors.coverage_collector) | Collector for test coverage metrics.                                             |
+| [`python_files`](_autosummary/umpyre.collectors.python_files.html.md#module-umpyre.collectors.python_files)             | The Python files of a project, and what to say of one that cannot be read.       |
 | [`umpyre_collector`](_autosummary/umpyre.collectors.umpyre_collector.html.md#module-umpyre.collectors.umpyre_collector)     | Collector using AST-based code analysis (safe, no code execution).               |
 | [`wily_collector`](_autosummary/umpyre.collectors.wily_collector.html.md#module-umpyre.collectors.wily_collector)         | Collector for complexity metrics (cyclomatic complexity, maintainability index). |
 | [`workflow_status`](_autosummary/umpyre.collectors.workflow_status.html.md#module-umpyre.collectors.workflow_status)       | Collector for GitHub workflow status using GitHub API.                           |
@@ -1342,6 +1356,44 @@ Collect coverage metrics from report files.
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
 
+# _autosummary/umpyre.collectors.python_files.html.md
+
+# umpyre.collectors.python_files
+
+The Python files of a project, and what to say of one that cannot be read.
+
+### Functions
+
+| [`file_error`](_autosummary/umpyre.collectors.python_files.html.md#umpyre.collectors.python_files.file_error)(path, root, error)   | What went wrong with the file at `path`, which is named from `root`: errors are kept with the metrics, where the folders of the machine have no place.   |
+|----------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`python_files`](_autosummary/umpyre.collectors.python_files.html.md#umpyre.collectors.python_files.python_files)(root)              | The project's `.py` files under `root`: those git tracks (so not a `.venv` or build output in the checkout).                                             |
+
+### umpyre.collectors.python_files.file_error(path, root, error)
+
+What went wrong with the file at `path`, which is named from `root`: errors are
+kept with the metrics, where the folders of the machine have no place.
+
+```pycon
+>>> root = Path("/home/me/project")
+>>> path = root / "pkg" / "a.py"
+>>> file_error(path, root, f"cannot read {str(path)!r}")
+"pkg/a.py: cannot read 'pkg/a.py'"
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### umpyre.collectors.python_files.python_files(root)
+
+The project’s `.py` files under `root`: those git tracks (so not a
+`.venv` or build output in the checkout). Without git, outside a work tree, or
+under a folder git tracks nothing in, every `.py` file found by a walk that
+skips environments and build output.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
+
+
 # _autosummary/umpyre.collectors.umpyre_collector.html.md
 
 # umpyre.collectors.umpyre_collector
@@ -1433,12 +1485,12 @@ Collect complexity metrics of the project’s Python files with radon.
 
 Tracks:
 
-- Cyclomatic complexity (average over functions, methods and classes)
+- Cyclomatic complexity (average over functions and methods)
 - Maintainability index (average over files)
 - Total lines of code
 - Files analyzed
 
-Needs radon (`pip install radon`); without it, the metrics carry an error.
+Needs radon (`pip install umpyre[complexity]`); without it, the metrics carry an error.
 
 ### Example
 
@@ -1456,7 +1508,9 @@ Needs radon (`pip install radon`); without it, the metrics carry an error.
 Collect complexity metrics of the project’s current Python files.
 
 * **Returns:**
-  - cyclomatic_avg: Average cyclomatic complexity
+  - cyclomatic_avg: Average cyclomatic complexity of the functions and
+    methods (a class is not counted beside its methods, and what is defined
+    inside a function is part of it)
   - maintainability_index: Maintainability index score
   - total_loc: Total lines of code
   - files_analyzed: Number of files analyzed
@@ -2312,18 +2366,18 @@ Parse metric filename into components.
 
 # About this build
 
-This documentation was built on **2026-12-23 18:30 UTC** from commit a05a3fa on branch master, for **umpyre 0.1.14** (from pyproject.toml).
+This documentation was built on **2026-12-28 10:29 UTC** from commit a57a9f5 on branch master, for **umpyre 0.1.15** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.14) is behind the latest release on PyPI (0.1.15): `pip install umpyre` gives newer code than these docs describe.
+- The documented version (0.1.15) is behind the latest release on PyPI (0.1.16): `pip install umpyre` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a05a3fa3faba19c19a60a0ec86dc9d7380db95f9 |
+| Commit              | a57a9f50efb12b511ccb1f31374caf9a8c5beca0 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -2334,15 +2388,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/umpyre                                                                 |
-| Run          | 51407065780                                                                   |
+| Run          | 52275850300                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | a05a3fa3faba19c19a60a0ec86dc9d7380db95f9 (in the history of the built commit) |
+| Event commit | a57a9f50efb12b511ccb1f31374caf9a8c5beca0 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.32  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -2361,14 +2415,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.15, newer than the documented version (0.1.14).
+Latest release: 0.1.16, newer than the documented version (0.1.15).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/umpyre && cd umpyre
-git checkout a05a3fa3faba19c19a60a0ec86dc9d7380db95f9
-pip install "epythet==0.2.32"
+git checkout a57a9f50efb12b511ccb1f31374caf9a8c5beca0
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=468bc497"></script>
+    <script src="../../../_static/documentation_options.js?v=e2f3408e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.14" />
+  <meta name="docsearch:version" content="0.1.15" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -701,14 +701,13 @@ window.runMermaid = runMermaid;</script>
 <span></span><span class="sd">"""Collector using AST-based code analysis (safe, no code execution)."""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">umpyre.collectors.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricCollector</span><span class="p">,</span> <span class="n">registry</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">umpyre.collectors.python_files</span><span class="w"> </span><span class="kn">import</span> <span class="n">file_error</span><span class="p">,</span> <span class="n">python_files</span>
 
 
 <div class="viewcode-block" id="UmpyreCollector">
@@ -945,14 +944,14 @@ window.runMermaid = runMermaid;</script>
 
         <span class="k">try</span><span class="p">:</span>
             <span class="c1"># Walk through all Python files</span>
-            <span class="k">for</span> <span class="n">filepath</span> <span class="ow">in</span> <span class="n">_python_files</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">filepath</span> <span class="ow">in</span> <span class="n">python_files</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_should_analyze</span><span class="p">(</span><span class="n">filepath</span><span class="p">):</span>
                     <span class="k">continue</span>
 
                 <span class="n">file_metrics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_analyze_file</span><span class="p">(</span><span class="n">filepath</span><span class="p">)</span>
 
                 <span class="k">if</span> <span class="s2">"error"</span> <span class="ow">in</span> <span class="n">file_metrics</span><span class="p">:</span>
-                    <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">filepath</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">file_metrics</span><span class="p">[</span><span class="s1">'error'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                    <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">file_error</span><span class="p">(</span><span class="n">filepath</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">file_metrics</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]))</span>
                     <span class="k">continue</span>
 
                 <span class="n">files_analyzed</span> <span class="o">+=</span> <span class="mi">1</span>
@@ -1019,49 +1018,6 @@ window.runMermaid = runMermaid;</script>
 
 <span class="c1"># Register collector</span>
 <span class="n">registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">"umpyre_stats"</span><span class="p">,</span> <span class="n">UmpyreCollector</span><span class="p">)</span>
-
-
-<span class="c1"># Seconds to wait for ``git ls-files``</span>
-<span class="n">_GIT_TIMEOUT_S</span> <span class="o">=</span> <span class="mi">60</span>
-
-<span class="c1"># Folders a walk skips when git cannot say which files are the project's</span>
-<span class="n">_NOT_PROJECT_DIRS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
-    <span class="p">{</span><span class="s2">".venv"</span><span class="p">,</span> <span class="s2">"venv"</span><span class="p">,</span> <span class="s2">"site-packages"</span><span class="p">,</span> <span class="s2">"node_modules"</span><span class="p">,</span> <span class="s2">"build"</span><span class="p">,</span> <span class="s2">"dist"</span><span class="p">,</span> <span class="s2">".git"</span><span class="p">,</span> <span class="s2">".tox"</span><span class="p">}</span>
-<span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_python_files</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""The project's ``.py`` files under ``root``: those git tracks (so not a</span>
-<span class="sd">    ``.venv`` or build output in the checkout). Without git, outside a work tree, or</span>
-<span class="sd">    under a folder git tracks nothing in, every ``.py`` file found by a walk that</span>
-<span class="sd">    skips environments and build output."""</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">listed</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-            <span class="p">[</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"-C"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="s2">"ls-files"</span><span class="p">,</span> <span class="s2">"-z"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="s2">"*.py"</span><span class="p">],</span>
-            <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="n">timeout</span><span class="o">=</span><span class="n">_GIT_TIMEOUT_S</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">SubprocessError</span><span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">"not a git"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span>
-            <span class="n">error</span><span class="o">.</span><span class="n">stderr</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">""</span>
-        <span class="p">):</span>  <span class="c1"># git itself failed (missing, dubious ownership...): say so</span>
-            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Could not list the files git tracks under </span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">error</span><span class="si">!r}</span><span class="s2">); "</span>
-                <span class="sa">f</span><span class="s2">"walking the folder instead."</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="n">_walked_python_files</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
-    <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">fsdecode</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">listed</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\0</span><span class="s2">"</span><span class="p">)</span> <span class="k">if</span> <span class="n">name</span><span class="p">)</span>
-    <span class="n">paths</span> <span class="o">=</span> <span class="p">[</span><span class="n">root</span> <span class="o">/</span> <span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()]</span>
-    <span class="k">return</span> <span class="n">paths</span> <span class="ow">or</span> <span class="n">_walked_python_files</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_walked_python_files</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
-    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span>
-        <span class="n">path</span>
-        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*.py"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">_NOT_PROJECT_DIRS</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">parts</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-    <span class="p">)</span>
 </pre></div>
 
                 </article>

@@ -184,12 +184,12 @@ Collect complexity metrics of the project’s Python files with radon.
 
 Tracks:
 
-- Cyclomatic complexity (average over functions, methods and classes)
+- Cyclomatic complexity (average over functions and methods)
 - Maintainability index (average over files)
 - Total lines of code
 - Files analyzed
 
-Needs radon (`pip install radon`); without it, the metrics carry an error.
+Needs radon (`pip install umpyre[complexity]`); without it, the metrics carry an error.
 
 ### Example
 
@@ -207,7 +207,9 @@ Needs radon (`pip install radon`); without it, the metrics carry an error.
 Collect complexity metrics of the project’s current Python files.
 
 * **Returns:**
-  - cyclomatic_avg: Average cyclomatic complexity
+  - cyclomatic_avg: Average cyclomatic complexity of the functions and
+    methods (a class is not counted beside its methods, and what is defined
+    inside a function is part of it)
   - maintainability_index: Maintainability index score
   - total_loc: Total lines of code
   - files_analyzed: Number of files analyzed
@@ -262,6 +264,7 @@ Collect workflow status from GitHub API.
 | [`base`](umpyre.collectors.base.html.md#module-umpyre.collectors.base)                             | Base collector class with Mapping interface.                                     |
 |-----------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
 | [`coverage_collector`](umpyre.collectors.coverage_collector.html.md#module-umpyre.collectors.coverage_collector) | Collector for test coverage metrics.                                             |
+| [`python_files`](umpyre.collectors.python_files.html.md#module-umpyre.collectors.python_files)             | The Python files of a project, and what to say of one that cannot be read.       |
 | [`umpyre_collector`](umpyre.collectors.umpyre_collector.html.md#module-umpyre.collectors.umpyre_collector)     | Collector using AST-based code analysis (safe, no code execution).               |
 | [`wily_collector`](umpyre.collectors.wily_collector.html.md#module-umpyre.collectors.wily_collector)         | Collector for complexity metrics (cyclomatic complexity, maintainability index). |
 | [`workflow_status`](umpyre.collectors.workflow_status.html.md#module-umpyre.collectors.workflow_status)       | Collector for GitHub workflow status using GitHub API.                           |

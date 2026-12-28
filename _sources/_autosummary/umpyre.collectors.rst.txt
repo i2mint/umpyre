@@ -23,6 +23,7 @@ umpyre.collectors
 
    base
    coverage_collector
+   python_files
    umpyre_collector
    wily_collector
    workflow_status

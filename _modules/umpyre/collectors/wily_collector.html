@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=468bc497"></script>
+    <script src="../../../_static/documentation_options.js?v=e2f3408e"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.14" />
+  <meta name="docsearch:version" content="0.1.15" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -704,6 +704,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">wily itself uses) on the project's current files, so nothing checks out old commits.</span>
 <span class="sd">"""</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tokenize</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -711,7 +712,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">umpyre.collectors.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricCollector</span><span class="p">,</span> <span class="n">registry</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">umpyre.collectors.umpyre_collector</span><span class="w"> </span><span class="kn">import</span> <span class="n">_python_files</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">umpyre.collectors.python_files</span><span class="w"> </span><span class="kn">import</span> <span class="n">file_error</span><span class="p">,</span> <span class="n">python_files</span>
 
 
 <div class="viewcode-block" id="WilyCollector">
@@ -721,12 +722,12 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    Collect complexity metrics of the project's Python files with radon.</span>
 
 <span class="sd">    Tracks:</span>
-<span class="sd">    - Cyclomatic complexity (average over functions, methods and classes)</span>
+<span class="sd">    - Cyclomatic complexity (average over functions and methods)</span>
 <span class="sd">    - Maintainability index (average over files)</span>
 <span class="sd">    - Total lines of code</span>
 <span class="sd">    - Files analyzed</span>
 
-<span class="sd">    Needs radon (``pip install radon``); without it, the metrics carry an error.</span>
+<span class="sd">    Needs radon (``pip install umpyre[complexity]``); without it, the metrics carry an error.</span>
 
 <span class="sd">    Example:</span>
 <span class="sd">        &gt;&gt;&gt; # This requires wily to be installed and a git repo</span>
@@ -766,32 +767,48 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            Dictionary with:</span>
-<span class="sd">            - cyclomatic_avg: Average cyclomatic complexity</span>
+<span class="sd">            - cyclomatic_avg: Average cyclomatic complexity of the functions and</span>
+<span class="sd">              methods (a class is not counted beside its methods, and what is defined</span>
+<span class="sd">              inside a function is part of it)</span>
 <span class="sd">            - maintainability_index: Maintainability index score</span>
 <span class="sd">            - total_loc: Total lines of code</span>
 <span class="sd">            - files_analyzed: Number of files analyzed</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">radon.complexity</span><span class="w"> </span><span class="kn">import</span> <span class="n">cc_visit</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">radon.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mi_visit</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">radon.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">h_visit_ast</span><span class="p">,</span> <span class="n">mi_compute</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">radon.raw</span><span class="w"> </span><span class="kn">import</span> <span class="n">analyze</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">radon.visitors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComplexityVisitor</span><span class="p">,</span> <span class="n">Function</span>
         <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_empty_metrics</span><span class="p">(</span><span class="n">error</span><span class="o">=</span><span class="s2">"radon not installed (pip install radon)"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_empty_metrics</span><span class="p">(</span>
+                <span class="n">error</span><span class="o">=</span><span class="s2">"radon not installed (pip install umpyre[complexity])"</span>
+            <span class="p">)</span>
 
         <span class="n">complexities</span><span class="p">,</span> <span class="n">maintainabilities</span><span class="p">,</span> <span class="n">loc</span><span class="p">,</span> <span class="n">files</span><span class="p">,</span> <span class="n">errors</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">_python_files</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_path</span><span class="p">)):</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">repo_path</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">python_files</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="k">with</span> <span class="n">tokenize</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>  <span class="c1"># honours a BOM or coding cookie</span>
                     <span class="n">code</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
-                <span class="n">blocks</span> <span class="o">=</span> <span class="n">cc_visit</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
-                <span class="n">maintainability</span> <span class="o">=</span> <span class="n">mi_visit</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">multi</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-                <span class="n">lines</span> <span class="o">=</span> <span class="n">analyze</span><span class="p">(</span><span class="n">code</span><span class="p">)</span><span class="o">.</span><span class="n">loc</span>
+                <span class="n">tree</span> <span class="o">=</span> <span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+                <span class="n">visitor</span> <span class="o">=</span> <span class="n">ComplexityVisitor</span><span class="o">.</span><span class="n">from_ast</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span>
+                <span class="n">raw</span> <span class="o">=</span> <span class="n">analyze</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+                <span class="c1"># radon's mi_visit(code, multi=True), which would parse the code again</span>
+                <span class="n">maintainability</span> <span class="o">=</span> <span class="n">mi_compute</span><span class="p">(</span>
+                    <span class="n">h_visit_ast</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span><span class="o">.</span><span class="n">total</span><span class="o">.</span><span class="n">volume</span><span class="p">,</span>
+                    <span class="n">visitor</span><span class="o">.</span><span class="n">total_complexity</span><span class="p">,</span>
+                    <span class="n">raw</span><span class="o">.</span><span class="n">lloc</span><span class="p">,</span>
+                    <span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">comments</span> <span class="o">+</span> <span class="n">raw</span><span class="o">.</span><span class="n">multi</span><span class="p">)</span> <span class="o">/</span> <span class="n">raw</span><span class="o">.</span><span class="n">sloc</span> <span class="o">*</span> <span class="mi">100</span> <span class="k">if</span> <span class="n">raw</span><span class="o">.</span><span class="n">sloc</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
+                <span class="p">)</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># a file radon cannot parse</span>
-                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">file_error</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">error</span><span class="p">))</span>
                 <span class="k">continue</span>
-            <span class="n">complexities</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">complexity</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">)</span>
+            <span class="n">complexities</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+                <span class="n">block</span><span class="o">.</span><span class="n">complexity</span>
+                <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">visitor</span><span class="o">.</span><span class="n">blocks</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">block</span><span class="p">,</span> <span class="n">Function</span><span class="p">)</span>
+            <span class="p">)</span>
             <span class="n">maintainabilities</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">maintainability</span><span class="p">)</span>
-            <span class="n">loc</span> <span class="o">+=</span> <span class="n">lines</span>
+            <span class="n">loc</span> <span class="o">+=</span> <span class="n">raw</span><span class="o">.</span><span class="n">loc</span>
             <span class="n">files</span> <span class="o">+=</span> <span class="mi">1</span>
 
         <span class="n">metrics</span> <span class="o">=</span> <span class="p">{</span>
