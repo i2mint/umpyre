@@ -71,7 +71,8 @@ def file_error(path: Path, root: Path, error: object) -> str:
     kept with the metrics, where the folders of the machine have no place.
 
     >>> root = Path("/home/me/project")
-    >>> file_error(root / "pkg" / "a.py", root, "cannot read '/home/me/project/pkg/a.py'")
+    >>> path = root / "pkg" / "a.py"
+    >>> file_error(path, root, f"cannot read {str(path)!r}")
     "pkg/a.py: cannot read 'pkg/a.py'"
     """
     name = path.relative_to(root).as_posix()

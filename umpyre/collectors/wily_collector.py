@@ -64,7 +64,8 @@ class WilyCollector(MetricCollector):
         Returns:
             Dictionary with:
             - cyclomatic_avg: Average cyclomatic complexity of the functions and
-              methods (a class is not counted beside its methods)
+              methods (a class is not counted beside its methods, and what is defined
+              inside a function is part of it)
             - maintainability_index: Maintainability index score
             - total_loc: Total lines of code
             - files_analyzed: Number of files analyzed
@@ -92,7 +93,7 @@ class WilyCollector(MetricCollector):
                     h_visit_ast(tree).total.volume,
                     visitor.total_complexity,
                     raw.lloc,
-                    100 * (raw.comments + raw.multi) / raw.sloc if raw.sloc else 0,
+                    (raw.comments + raw.multi) / raw.sloc * 100 if raw.sloc else 0,
                 )
             except Exception as error:  # a file radon cannot parse
                 errors.append(file_error(path, root, error))

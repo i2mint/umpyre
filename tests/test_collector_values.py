@@ -47,13 +47,20 @@ def test_a_file_of_classes_without_methods_has_no_complexity_to_average(tmp_path
     assert (metrics["cyclomatic_avg"], metrics["files_analyzed"]) == (0.0, 1)
 
 
-def test_the_maintainability_index_is_that_of_radon(tmp_path):
+@pytest.mark.parametrize(
+    "code",
+    [
+        CLASS_AND_FUNCTION,
+        "",
+        "# a\nx = 1\n",
+        # 100 * comments / lines and comments / lines * 100 differ here, in the last digit
+        "# a\ndef f(a, b):\n    return a + b\n" + "x = 1 + 2\n" * 10,
+    ],
+)
+def test_the_maintainability_index_is_that_of_radon(tmp_path, code):
     mi_visit = pytest.importorskip("radon.metrics").mi_visit
-    root = _project(tmp_path, m=CLASS_AND_FUNCTION, empty="", comment="# a\nx = 1\n")
-    codes = [CLASS_AND_FUNCTION, "", "# a\nx = 1\n"]
-    expected = sum(mi_visit(code, multi=True) for code in codes) / len(codes)
-    metrics = WilyCollector(root).collect()
-    assert metrics["maintainability_index"] == pytest.approx(expected)
+    metrics = WilyCollector(_project(tmp_path, m=code)).collect()
+    assert metrics["maintainability_index"] == mi_visit(code, multi=True)
 
 
 UNREADABLE = {
