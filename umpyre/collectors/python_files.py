@@ -10,26 +10,32 @@ _GIT_TIMEOUT_S = 60
 
 # Folders a walk skips when git cannot say which files are the project's
 _NOT_PROJECT_DIRS = frozenset(
-    {".venv", "venv", "site-packages", "node_modules", "build", "dist", ".git", ".tox"}
+    """
+    .eggs .git .nox .tox .venv __pypackages__ node_modules site-packages venv
+    """.split()
 )
+# ... and these, unless they are packages
+_BUILD_DIRS = frozenset({"build", "dist"})
 
 
 def python_files(root: Path) -> list[Path]:
     """The project's ``.py`` files under ``root``: those git tracks (so not a
-    ``.venv`` or build output in the checkout). Without git, outside a work tree, or
-    under a folder git tracks nothing in, every ``.py`` file found by a walk that
-    skips environments and build output."""
+    ``.venv`` or build output in the checkout, nor the files of a submodule, which is
+    another project). Without git, outside a work tree, or under a folder git tracks
+    nothing in, every ``.py`` file found by a walk that skips environments and build
+    output."""
     try:
         listed = subprocess.run(
             ["git", "-C", str(root), "ls-files", "-z", "--", "*.py"],
             capture_output=True,
             check=True,
             timeout=_GIT_TIMEOUT_S,
+            env={**os.environ, "LC_ALL": "C"},  # its errors in English
         )
     except (OSError, subprocess.SubprocessError) as error:
-        if not isinstance(error, subprocess.CalledProcessError) or b"not a git" not in (
-            error.stderr or b""
-        ):  # git itself failed (missing, dubious ownership...): say so
+        stderr = getattr(error, "stderr", None) or b""
+        if b"not a git" not in stderr.lower():
+            # git itself failed (missing, dubious ownership...): say so
             warnings.warn(
                 f"Could not list the files git tracks under {root} ({error!r}); "
                 f"walking the folder instead."
@@ -41,11 +47,22 @@ def python_files(root: Path) -> list[Path]:
 
 
 def _walked_python_files(root: Path) -> list[Path]:
-    return sorted(
-        path
-        for path in root.rglob("*.py")
-        if not _NOT_PROJECT_DIRS.intersection(path.relative_to(root).parts[:-1])
-    )
+    found = []
+    for folder, subfolders, names in os.walk(root):
+        folder = Path(folder)
+        # Dropped from this list, a folder is not entered
+        subfolders[:] = [
+            name for name in subfolders if _is_of_the_project(folder / name)
+        ]
+        found += (folder / name for name in names if name.endswith(".py"))
+    return sorted(found)
+
+
+def _is_of_the_project(folder: Path) -> bool:
+    if folder.name in _BUILD_DIRS:
+        return (folder / "__init__.py").is_file()
+    is_environment = (folder / "pyvenv.cfg").is_file()
+    return folder.name not in _NOT_PROJECT_DIRS and not is_environment
 
 
 def file_error(path: Path, root: Path, error: object) -> str:
