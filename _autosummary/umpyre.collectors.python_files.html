@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=e2f3408e"></script>
+    <script src="../_static/documentation_options.js?v=d50bcae4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.15" />
+  <meta name="docsearch:version" content="0.1.16" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -403,7 +403,7 @@
 <td><p>What went wrong with the file at <code class="docutils literal notranslate"><span class="pre">path</span></code>, which is named from <code class="docutils literal notranslate"><span class="pre">root</span></code>: errors are kept with the metrics, where the folders of the machine have no place.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#umpyre.collectors.python_files.python_files" title="umpyre.collectors.python_files.python_files"><code class="xref py py-obj docutils literal notranslate"><span class="pre">python_files</span></code></a>(root)</p></td>
-<td><p>The project's <code class="docutils literal notranslate"><span class="pre">.py</span></code> files under <code class="docutils literal notranslate"><span class="pre">root</span></code>: those git tracks (so not a <code class="docutils literal notranslate"><span class="pre">.venv</span></code> or build output in the checkout).</p></td>
+<td><p>The project's <code class="docutils literal notranslate"><span class="pre">.py</span></code> files under <code class="docutils literal notranslate"><span class="pre">root</span></code>: those git tracks (so not a <code class="docutils literal notranslate"><span class="pre">.venv</span></code> or build output in the checkout, nor the files of a submodule, which is another project).</p></td>
 </tr>
 </tbody>
 </table>
@@ -430,9 +430,10 @@ kept with the metrics, where the folders of the machine have no place.</p>
 <dt class="sig sig-object py" id="umpyre.collectors.python_files.python_files">
 <span class="sig-prename descclassname"><span class="pre">umpyre.collectors.python_files.</span></span><span class="sig-name descname"><span class="pre">python_files</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/umpyre/collectors/python_files.html#python_files"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#umpyre.collectors.python_files.python_files" title="Link to this definition">#</a></dt>
 <dd><p>The project’s <code class="docutils literal notranslate"><span class="pre">.py</span></code> files under <code class="docutils literal notranslate"><span class="pre">root</span></code>: those git tracks (so not a
-<code class="docutils literal notranslate"><span class="pre">.venv</span></code> or build output in the checkout). Without git, outside a work tree, or
-under a folder git tracks nothing in, every <code class="docutils literal notranslate"><span class="pre">.py</span></code> file found by a walk that
-skips environments and build output.</p>
+<code class="docutils literal notranslate"><span class="pre">.venv</span></code> or build output in the checkout, nor the files of a submodule, which is
+another project). Without git, outside a work tree, or under a folder git tracks
+nothing in, every <code class="docutils literal notranslate"><span class="pre">.py</span></code> file found by a walk that skips environments and build
+output.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>]</span></p>

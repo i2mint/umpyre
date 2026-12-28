@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-28T10:29:30Z",
+  "built_at": "2026-12-28T10:31:49Z",
   "package": {
     "name": "umpyre",
-    "version": "0.1.15",
+    "version": "0.1.16",
     "display_name": "umpyre",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "a57a9f50efb12b511ccb1f31374caf9a8c5beca0",
-    "short_commit": "a57a9f5",
+    "commit": "b4b877081469622defe83936363feb18dac74553",
+    "short_commit": "b4b8770",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/umpyre",
-    "commit_url": "https://github.com/i2mint/umpyre/commit/a57a9f50efb12b511ccb1f31374caf9a8c5beca0",
+    "commit_url": "https://github.com/i2mint/umpyre/commit/b4b877081469622defe83936363feb18dac74553",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/umpyre",
-    "sha": "a57a9f50efb12b511ccb1f31374caf9a8c5beca0",
+    "sha": "b4b877081469622defe83936363feb18dac74553",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "52275850300",
-    "run_url": "https://github.com/i2mint/umpyre/actions/runs/52275850300",
+    "run_id": "52276231245",
+    "run_url": "https://github.com/i2mint/umpyre/actions/runs/52276231245",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.16",
+    "latest": "0.1.17",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/umpyre && cd umpyre\ngit checkout a57a9f50efb12b511ccb1f31374caf9a8c5beca0\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/umpyre && cd umpyre\ngit checkout b4b877081469622defe83936363feb18dac74553\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.15) is behind the latest release on PyPI (0.1.16): `pip install umpyre` gives newer code than these docs describe."
+      "The documented version (0.1.16) is behind the latest release on PyPI (0.1.17): `pip install umpyre` gives newer code than these docs describe."
     ]
   }
 }

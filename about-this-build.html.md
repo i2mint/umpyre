@@ -1,17 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-28 10:29 UTC** from commit a57a9f5 on branch master, for **umpyre 0.1.15** (from pyproject.toml).
+This documentation was built on **2026-12-28 10:31 UTC** from commit b4b8770 on branch master, for **umpyre 0.1.16** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.15) is behind the latest release on PyPI (0.1.16): `pip install umpyre` gives newer code than these docs describe.
+- The documented version (0.1.16) is behind the latest release on PyPI (0.1.17): `pip install umpyre` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a57a9f50efb12b511ccb1f31374caf9a8c5beca0 |
+| Commit              | b4b877081469622defe83936363feb18dac74553 |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/umpyre                                                                 |
-| Run          | 52275850300                                                                   |
+| Run          | 52276231245                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | a57a9f50efb12b511ccb1f31374caf9a8c5beca0 (in the history of the built commit) |
+| Event commit | b4b877081469622defe83936363feb18dac74553 (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.16, newer than the documented version (0.1.15).
+Latest release: 0.1.17, newer than the documented version (0.1.16).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/umpyre && cd umpyre
-git checkout a57a9f50efb12b511ccb1f31374caf9a8c5beca0
+git checkout b4b877081469622defe83936363feb18dac74553
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

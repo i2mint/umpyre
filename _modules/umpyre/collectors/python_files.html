@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=e2f3408e"></script>
+    <script src="../../../_static/documentation_options.js?v=d50bcae4"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.15" />
+  <meta name="docsearch:version" content="0.1.16" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -710,45 +710,63 @@ window.runMermaid = runMermaid;</script>
 
 <span class="c1"># Folders a walk skips when git cannot say which files are the project's</span>
 <span class="n">_NOT_PROJECT_DIRS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
-    <span class="p">{</span><span class="s2">".venv"</span><span class="p">,</span> <span class="s2">"venv"</span><span class="p">,</span> <span class="s2">"site-packages"</span><span class="p">,</span> <span class="s2">"node_modules"</span><span class="p">,</span> <span class="s2">"build"</span><span class="p">,</span> <span class="s2">"dist"</span><span class="p">,</span> <span class="s2">".git"</span><span class="p">,</span> <span class="s2">".tox"</span><span class="p">}</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    .eggs .git .nox .tox .venv __pypackages__ node_modules site-packages venv</span>
+<span class="sd">    """</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
 <span class="p">)</span>
+<span class="c1"># ... and these, unless they are packages</span>
+<span class="n">_BUILD_DIRS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">"build"</span><span class="p">,</span> <span class="s2">"dist"</span><span class="p">})</span>
 
 
 <div class="viewcode-block" id="python_files">
 <a class="viewcode-back" href="../../../_autosummary/umpyre.collectors.python_files.html#umpyre.collectors.python_files.python_files">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">python_files</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""The project's ``.py`` files under ``root``: those git tracks (so not a</span>
-<span class="sd">    ``.venv`` or build output in the checkout). Without git, outside a work tree, or</span>
-<span class="sd">    under a folder git tracks nothing in, every ``.py`` file found by a walk that</span>
-<span class="sd">    skips environments and build output."""</span>
+<span class="sd">    ``.venv`` or build output in the checkout, nor the files of a submodule, which is</span>
+<span class="sd">    another project). Without git, outside a work tree, or under a folder git tracks</span>
+<span class="sd">    nothing in, every ``.py`` file found by a walk that skips environments and build</span>
+<span class="sd">    output."""</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">listed</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
             <span class="p">[</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"-C"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="s2">"ls-files"</span><span class="p">,</span> <span class="s2">"-z"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="s2">"*.py"</span><span class="p">],</span>
             <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">timeout</span><span class="o">=</span><span class="n">_GIT_TIMEOUT_S</span><span class="p">,</span>
+            <span class="n">env</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">,</span> <span class="s2">"LC_ALL"</span><span class="p">:</span> <span class="s2">"C"</span><span class="p">},</span>  <span class="c1"># its errors in English</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">SubprocessError</span><span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">"not a git"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span>
-            <span class="n">error</span><span class="o">.</span><span class="n">stderr</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">""</span>
-        <span class="p">):</span>  <span class="c1"># git itself failed (missing, dubious ownership...): say so</span>
+        <span class="n">stderr</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="s2">"stderr"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">""</span>
+        <span class="k">if</span> <span class="sa">b</span><span class="s2">"not a git"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">stderr</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+            <span class="c1"># git itself failed (missing, dubious ownership...): say so</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"Could not list the files git tracks under </span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">error</span><span class="si">!r}</span><span class="s2">); "</span>
                 <span class="sa">f</span><span class="s2">"walking the folder instead."</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="n">_walked_python_files</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
     <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">fsdecode</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">listed</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\0</span><span class="s2">"</span><span class="p">)</span> <span class="k">if</span> <span class="n">name</span><span class="p">)</span>
-    <span class="n">paths</span> <span class="o">=</span> <span class="p">[</span><span class="n">root</span> <span class="o">/</span> <span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()]</span>
+    <span class="c1"># os.path.isfile, here and below: Path.is_file may raise for a closed folder</span>
+    <span class="n">paths</span> <span class="o">=</span> <span class="p">[</span><span class="n">root</span> <span class="o">/</span> <span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">name</span><span class="p">)]</span>
     <span class="k">return</span> <span class="n">paths</span> <span class="ow">or</span> <span class="n">_walked_python_files</span><span class="p">(</span><span class="n">root</span><span class="p">)</span></div>
 
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_walked_python_files</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
-    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span>
-        <span class="n">path</span>
-        <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*.py"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">_NOT_PROJECT_DIRS</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">parts</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-    <span class="p">)</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">folder</span><span class="p">,</span> <span class="n">subfolders</span><span class="p">,</span> <span class="n">names</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">root</span><span class="p">):</span>
+        <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+        <span class="c1"># Dropped from this list, a folder is not entered</span>
+        <span class="n">subfolders</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">subfolders</span> <span class="k">if</span> <span class="n">_is_of_the_project</span><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">found</span> <span class="o">+=</span> <span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".py"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">found</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_of_the_project</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">folder</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">_BUILD_DIRS</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="s2">"__init__.py"</span><span class="p">)</span>
+    <span class="n">is_environment</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="s2">"pyvenv.cfg"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">folder</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_NOT_PROJECT_DIRS</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">is_environment</span>
 
 
 <div class="viewcode-block" id="file_error">
