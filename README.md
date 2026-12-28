@@ -184,6 +184,18 @@ Code statistics using built-in analyzer:
 - Line metrics (total, empty, comments, docs)
 - Code ratios and averages
 
+### Which files are counted
+`WilyCollector` and `UmpyreCollector` read the Python files that git tracks. The files of a submodule are not among them: that is another project, with metrics of its own.
+
+Where git cannot list them (outside git, in a folder git tracks nothing in, or in a checkout git refuses because another user owns it), they read every Python file in the folder, but for environments and build output. **What is left out there changed after version 0.1.15:**
+
+| Folder | 0.1.13 to 0.1.15 | After |
+|---|---|---|
+| A package named `build` or `dist` (with an `__init__.py`) | left out | counted |
+| `.nox`, `.eggs`, `__pypackages__`, any folder with a `pyvenv.cfg` | counted, but for `site-packages` | left out |
+
+For `pkg/a.py` and `pkg/build/__init__.py`, `files_analyzed` was 1 in 0.1.15 and is now 2. Where git lists the files, these numbers do not change.
+
 ## Configuration Reference
 
 See `.github/umpyre-config.yml` for full options:
