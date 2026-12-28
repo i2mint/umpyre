@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import warnings
+from pathlib import Path
 
 import pytest
 
@@ -137,16 +138,17 @@ def test_the_walk_does_not_enter_what_it_skips(outside_git, monkeypatch):
     assert entered and not {"deep", "lib"}.intersection(entered)
 
 
-def test_a_folder_that_is_closed_stops_nothing(outside_git, monkeypatch):
+@pytest.mark.parametrize("tracked", [False, pytest.param(True, marks=needs_git)])
+def test_a_folder_that_is_closed_stops_nothing(outside_git, monkeypatch, tracked):
     _write(outside_git, "pkg/a.py", "closed/x.py", "build/x.py")
-    stat = os.stat
+    if tracked:
+        _git(outside_git, "init", "-q")
+        _git(outside_git, "add", ".")
 
-    def refuse(path, *args, **kwargs):  # as a folder that may not be entered
-        if os.path.basename(os.path.dirname(str(path))) in ("closed", "build"):
-            raise PermissionError(13, "Permission denied", str(path))
-        return stat(path, *args, **kwargs)
+    def refuse(path):  # up to Python 3.13, for a folder that may not be entered
+        raise PermissionError(13, "Permission denied", str(path))
 
-    monkeypatch.setattr(os, "stat", refuse)
+    monkeypatch.setattr(Path, "is_file", refuse)
     assert "pkg/a.py" in _found(outside_git)
 
 

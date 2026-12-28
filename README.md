@@ -189,12 +189,12 @@ Code statistics using built-in analyzer:
 
 Where git cannot list them (outside git, in a folder git tracks nothing in, or in a checkout git refuses because another user owns it), they read every Python file in the folder, but for environments and build output. **What is left out there changed after version 0.1.15:**
 
-| Folder | Up to 0.1.15 | After |
+| Folder | 0.1.13 to 0.1.15 | After |
 |---|---|---|
 | A package named `build` or `dist` (with an `__init__.py`) | left out | counted |
-| `.nox`, `.eggs`, `__pypackages__`, any folder with a `pyvenv.cfg` | counted | left out |
+| `.nox`, `.eggs`, `__pypackages__`, any folder with a `pyvenv.cfg` | counted, but for `site-packages` | left out |
 
-For `pkg/a.py` and `pkg/build/__init__.py`, `files_analyzed` was 1 and is now 2. Where git lists the files, these numbers do not change.
+For `pkg/a.py` and `pkg/build/__init__.py`, `files_analyzed` was 1 in 0.1.15 and is now 2. Where git lists the files, these numbers do not change.
 
 ## Configuration Reference
 

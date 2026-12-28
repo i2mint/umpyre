@@ -42,7 +42,8 @@ def python_files(root: Path) -> list[Path]:
             )
         return _walked_python_files(root)
     names = (os.fsdecode(name) for name in listed.stdout.split(b"\0") if name)
-    paths = [root / name for name in names if (root / name).is_file()]
+    # os.path.isfile, here and below: Path.is_file may raise for a closed folder
+    paths = [root / name for name in names if os.path.isfile(root / name)]
     return paths or _walked_python_files(root)
 
 
@@ -59,7 +60,6 @@ def _walked_python_files(root: Path) -> list[Path]:
 
 
 def _is_of_the_project(folder: Path) -> bool:
-    # os.path.isfile and not Path.is_file, which may raise for a folder that is closed
     if folder.name in _BUILD_DIRS:
         return os.path.isfile(folder / "__init__.py")
     is_environment = os.path.isfile(folder / "pyvenv.cfg")
